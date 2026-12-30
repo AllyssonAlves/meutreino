@@ -2,8 +2,10 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070A0F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Meu Treino & Evolução</title>
   <style>
     :root {
@@ -20,10 +22,13 @@
       --amber: #F59E0B;
       --amber-bg: rgba(245, 158, 11, 0.15);
       --red: #EF4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
       --radius: 16px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button, input, select { touch-action: manipulation; }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -102,8 +107,10 @@
     .tab-pane.active { display: block; }
 
     /* Modo Foco */
+    body.focus-mode { padding-bottom: 84px; }
     body.focus-mode nav.bottom-nav,
     body.focus-mode .workout-pills { display: none !important; }
+    body.focus-mode .rest-bar { bottom: 14px; }
 
     /* Pills de treino */
     .workout-pills {
@@ -181,8 +188,8 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      min-width: 195px;
-      z-index: 20;
+      min-width: 210px;
+      z-index: 25;
       box-shadow: 0 12px 28px rgba(0,0,0,0.5);
       overflow: hidden;
     }
@@ -312,10 +319,19 @@
       gap: 8px;
       z-index: 40;
       box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      transition: bottom 0.2s ease;
     }
     .rest-bar.active { display: flex; }
+    .rest-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px;
+    }
     .rest-time { font-size: 1.35rem; font-weight: 900; color: var(--accent); }
-    .rest-controls { display: flex; gap: 6px; }
+    .rest-controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .rest-controls button {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -346,7 +362,7 @@
     .kpi-diff { font-size: 0.72rem; font-weight: 700; color: var(--green); }
 
     .goal-row { margin-bottom: 12px; }
-    .goal-top { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 5px; }
+    .goal-top { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 5px; gap: 8px; }
     .goal-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
     .goal-inputs label { font-size: 0.72rem; color: var(--muted); display: block; margin-bottom: 4px; }
 
@@ -373,6 +389,7 @@
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
       font-size: 0.9rem;
+      cursor: pointer;
     }
     .habit-item:last-child { border-bottom: none; }
     .habit-item input { width: 20px; height: 20px; accent-color: var(--accent); }
@@ -427,6 +444,18 @@
       padding: 18px;
     }
     .modal h3 { margin: 0 0 10px; }
+    .plate-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .plate-form-row label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
     .plates-out {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -434,6 +463,15 @@
       padding: 12px;
       margin: 12px 0;
       font-size: 0.9rem;
+    }
+    .plate-warn {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: 0.78rem;
+      font-weight: 600;
     }
     .hist-item {
       padding: 10px 0;
@@ -444,6 +482,35 @@
       gap: 8px;
     }
     .hist-item:last-child { border-bottom: none; }
+
+    /* Toast não-intrusivo */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 70;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast.success { border-color: var(--green); background: #0d2b22; }
+    .toast.warn { border-color: var(--amber); background: #2c210b; }
+    .toast.error { border-color: var(--red); background: #2d1215; }
   </style>
 </head>
 <body>
@@ -463,6 +530,8 @@
       <span class="tabular" id="volumeText">0 kg</span>
     </div>
   </header>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <main>
     <!-- ABA 1: TREINO -->
@@ -502,15 +571,15 @@
         <div id="goalsContainer"></div>
         <div class="goal-inputs">
           <div>
-            <label>Meta Gordura (%)</label>
+            <label for="goalFat">Meta Gordura (%)</label>
             <input class="set-input tabular" type="number" step="0.5" id="goalFat" />
           </div>
           <div>
-            <label>Meta Cintura (cm)</label>
+            <label for="goalWaist">Meta Cintura (cm)</label>
             <input class="set-input tabular" type="number" step="0.5" id="goalWaist" />
           </div>
           <div>
-            <label>Meta Peso (kg)</label>
+            <label for="goalWeight">Meta Peso (kg)</label>
             <input class="set-input tabular" type="number" step="0.5" id="goalWeight" />
           </div>
         </div>
@@ -598,11 +667,12 @@
 
   <!-- Timer Flutuante -->
   <div class="rest-bar" id="restBar">
-    <div>
-      <div style="font-size:0.7rem; color:var(--muted);">DESCANSO</div>
+    <div style="min-width:0;">
+      <div class="rest-label" id="restLabel">DESCANSO</div>
       <div class="rest-time tabular" id="restDisplay">01:30</div>
     </div>
     <div class="rest-controls">
+      <button id="restPause" title="Pausar ou retomar">⏸️</button>
       <button id="restMinus">-15s</button>
       <button id="restPlus">+15s</button>
       <button id="restSkip" style="color:var(--accent);">Pular</button>
@@ -619,10 +689,25 @@
 
   <!-- Modal Calculadora de Anilhas -->
   <div class="modal-backdrop" id="platesModal">
-    <div class="modal">
-      <h3>⚖️ Calculadora de Anilhas</h3>
-      <div class="ex-meta" style="margin-bottom:10px;">Informe o peso total desejado (barra padrão 20 kg)</div>
-      <input class="set-input tabular" type="number" id="plateTotal" value="60" step="2.5" style="font-size:1.1rem; padding:10px;" />
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="platesModalTitle">
+      <h3 id="platesModalTitle">⚖️ Calculadora de Anilhas</h3>
+      <div class="ex-meta" style="margin-bottom:10px;">Informe o peso total desejado e o peso da barra</div>
+      <div class="plate-form-row">
+        <div>
+          <label for="plateTotal">Peso total (kg)</label>
+          <input class="set-input tabular" type="number" id="plateTotal" value="60" step="2.5" min="0" style="font-size:1.05rem; padding:9px;" />
+        </div>
+        <div>
+          <label for="barWeight">Peso da barra</label>
+          <select class="set-input tabular" id="barWeight" style="font-size:0.9rem; padding:9px;">
+            <option value="20" selected>20 kg (Olímpica)</option>
+            <option value="15">15 kg (Média)</option>
+            <option value="12">12 kg (Barra W/Curta)</option>
+            <option value="10">10 kg (Leve)</option>
+            <option value="0">0 kg (Sem barra)</option>
+          </select>
+        </div>
+      </div>
       <div class="plates-out" id="platesOut"></div>
       <button class="btn-primary" id="closePlates">Fechar</button>
     </div>
@@ -634,47 +719,47 @@
         name: "Treino A — Superior",
         subtitle: "Força e Postura + 20–25 min Cardio Zona 2",
         exercises: [
-          { id: "supino_reto", name: "Supino Reto", backup: "Supino Máquina", sets: 4, reps: "6-10", rest: 90, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+supino+reto" },
-          { id: "puxada_alta", name: "Puxada Alta", backup: "Barra Fixa Graviton", sets: 4, reps: "8-12", rest: 90, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+puxada+alta" },
-          { id: "elev_lateral", name: "Elevação Lateral", backup: "Elevação Lateral Polia", sets: 3, reps: "12-15", rest: 60, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+elevacao+lateral" },
-          { id: "remada_uni", name: "Remada Unilateral", backup: "Remada Máquina Unilateral", sets: 3, reps: "10-12", rest: 60, unilateral: true, video: "https://www.youtube.com/results?search_query=execucao+remada+unilateral+serrote" }
+          { id: "supino_reto", name: "Supino Reto", backup: "Supino Máquina", type: "strength", sets: 4, reps: "6-10", rest: 90, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+supino+reto" },
+          { id: "puxada_alta", name: "Puxada Alta", backup: "Barra Fixa Graviton", type: "strength", sets: 4, reps: "8-12", rest: 90, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+puxada+alta" },
+          { id: "elev_lateral", name: "Elevação Lateral", backup: "Elevação Lateral Polia", type: "strength", sets: 3, reps: "12-15", rest: 60, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+elevacao+lateral" },
+          { id: "remada_uni", name: "Remada Unilateral", backup: "Remada Máquina Unilateral", type: "strength", sets: 3, reps: "10-12", rest: 60, unilateral: true, video: "https://www.youtube.com/results?search_query=execucao+remada+unilateral+serrote" }
         ]
       },
       B: {
         name: "Treino B — Inferior + Core",
         subtitle: "Foco em Coxa Esquerda e Estabilidade",
         exercises: [
-          { id: "agachamento", name: "Agachamento Livre", backup: "Agachamento Hack", sets: 4, reps: "6-10", rest: 120, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+agachamento+livre" },
-          { id: "bulgaro", name: "Afundo Búlgaro", backup: "Passada Unilateral", sets: 3, reps: "8-12", rest: 75, unilateral: true, video: "https://www.youtube.com/results?search_query=execucao+afundo+bulgaro" },
-          { id: "stiff", name: "Stiff", backup: "Cadeira Flexora", sets: 3, reps: "8-12", rest: 90, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+stiff+halteres" },
-          { id: "prancha", name: "Prancha Abdominal (seg)", backup: "Dead Bug", sets: 3, reps: "30-45s", rest: 45, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+prancha+abdominal" }
+          { id: "agachamento", name: "Agachamento Livre", backup: "Agachamento Hack", type: "strength", sets: 4, reps: "6-10", rest: 120, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+agachamento+livre" },
+          { id: "bulgaro", name: "Afundo Búlgaro", backup: "Passada Unilateral", type: "strength", sets: 3, reps: "8-12", rest: 75, unilateral: true, video: "https://www.youtube.com/results?search_query=execucao+afundo+bulgaro" },
+          { id: "stiff", name: "Stiff", backup: "Cadeira Flexora", type: "strength", sets: 3, reps: "8-12", rest: 90, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+stiff+halteres" },
+          { id: "prancha", name: "Prancha Abdominal", backup: "Dead Bug", type: "time", sets: 3, reps: "30-45", rest: 45, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+prancha+abdominal" }
         ]
       },
       C: {
         name: "Treino C — Superior Unilateral",
         subtitle: "Foco em Braço Esquerdo + 20–25 min Zona 2",
         exercises: [
-          { id: "supino_inc", name: "Supino Inclinado Halteres", backup: "Supino Inclinado Máquina", sets: 4, reps: "8-12", rest: 90, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+supino+inclinado+halteres" },
-          { id: "remada_baixa", name: "Remada Baixa", backup: "Remada Cavalinho", sets: 4, reps: "8-12", rest: 90, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+remada+baixa" },
-          { id: "rosca_uni", name: "Rosca Unilateral", backup: "Rosca Martelo Alternada", sets: 3, reps: "10-12", rest: 60, unilateral: true, video: "https://www.youtube.com/results?search_query=execucao+rosca+direta+unilateral" },
-          { id: "triceps_uni", name: "Tríceps Unilateral Polia", backup: "Tríceps Francês Unilateral", sets: 3, reps: "10-12", rest: 60, unilateral: true, video: "https://www.youtube.com/results?search_query=execucao+triceps+unilateral+polia" }
+          { id: "supino_inc", name: "Supino Inclinado Halteres", backup: "Supino Inclinado Máquina", type: "strength", sets: 4, reps: "8-12", rest: 90, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+supino+inclinado+halteres" },
+          { id: "remada_baixa", name: "Remada Baixa", backup: "Remada Cavalinho", type: "strength", sets: 4, reps: "8-12", rest: 90, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+remada+baixa" },
+          { id: "rosca_uni", name: "Rosca Unilateral", backup: "Rosca Martelo Alternada", type: "strength", sets: 3, reps: "10-12", rest: 60, unilateral: true, video: "https://www.youtube.com/results?search_query=execucao+rosca+direta+unilateral" },
+          { id: "triceps_uni", name: "Tríceps Unilateral Polia", backup: "Tríceps Francês Unilateral", type: "strength", sets: 3, reps: "10-12", rest: 60, unilateral: true, video: "https://www.youtube.com/results?search_query=execucao+triceps+unilateral+polia" }
         ]
       },
       D: {
         name: "Treino D — Inferior + Core",
         subtitle: "Volume de Pernas e Anti-Rotação",
         exercises: [
-          { id: "leg_press", name: "Leg Press 45°", backup: "Leg Press Horizontal", sets: 4, reps: "10-12", rest: 90, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+leg+press+45" },
-          { id: "mesa_flexora", name: "Mesa Flexora", backup: "Cadeira Flexora", sets: 3, reps: "10-15", rest: 60, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+mesa+flexora" },
-          { id: "panturrilha", name: "Panturrilha em Pé", backup: "Panturrilha Sentado", sets: 4, reps: "12-15", rest: 60, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+panturrilha+em+pe" },
-          { id: "pallof", name: "Pallof Press (por lado)", backup: "Abdominal Infra Controlado", sets: 3, reps: "12", rest: 45, unilateral: true, video: "https://www.youtube.com/results?search_query=execucao+pallof+press" }
+          { id: "leg_press", name: "Leg Press 45°", backup: "Leg Press Horizontal", type: "strength", sets: 4, reps: "10-12", rest: 90, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+leg+press+45" },
+          { id: "mesa_flexora", name: "Mesa Flexora", backup: "Cadeira Flexora", type: "strength", sets: 3, reps: "10-15", rest: 60, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+mesa+flexora" },
+          { id: "panturrilha", name: "Panturrilha em Pé", backup: "Panturrilha Sentado", type: "strength", sets: 4, reps: "12-15", rest: 60, unilateral: false, video: "https://www.youtube.com/results?search_query=execucao+panturrilha+em+pe" },
+          { id: "pallof", name: "Pallof Press (por lado)", backup: "Abdominal Infra Controlado", type: "strength", sets: 3, reps: "12", rest: 45, unilateral: true, video: "https://www.youtube.com/results?search_query=execucao+pallof+press" }
         ]
       },
       CARDIO: {
         name: "Cardio Zona 2",
         subtitle: "Quarta / Sábado — Destravar Cintura e RCQ",
         exercises: [
-          { id: "cardio_z2", name: "Caminhada Inclinada / Bike (min)", backup: "Elíptico Zona 2", sets: 1, reps: "40-45", rest: 60, unilateral: false, video: "https://www.youtube.com/results?search_query=cardio+zona+2+como+fazer" }
+          { id: "cardio_z2", name: "Caminhada Inclinada / Bike", backup: "Elíptico Zona 2", type: "cardio", sets: 1, reps: "40-45", rest: 60, unilateral: false, video: "https://www.youtube.com/results?search_query=cardio+zona+2+como+fazer" }
         ]
       }
     };
@@ -687,60 +772,261 @@
     ];
 
     const STORAGE_KEY = "meu_treino_v2";
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-      activeWorkout: "A",
-      swapped: {},
-      logs: {},       // { exId: [{ kg, reps, done }] }
-      previous: {},   // { exId: [{ kg, reps }] }
-      prs: {},        // { exId: maxKg }
-      history: [],    // [{ date, workout, volume, prs }]
-      habits: {},     // { "YYYY-MM-DD": [bool...] }
-      goals: { fat: 16.0, waist: 90.0, weight: 86.0 }
-    };
 
+    function createDefaultState() {
+      return {
+        activeWorkout: "A",
+        swapped: {},
+        logs: {},
+        previous: {},
+        prs: {},
+        history: [],
+        habits: {},
+        goals: { fat: 16.0, waist: 90.0, weight: 86.0 }
+      };
+    }
+
+    function isPlainObject(val) {
+      return Boolean(val) && typeof val === "object" && !Array.isArray(val);
+    }
+
+    // Garante integridade dos dados ao carregar do localStorage ou importar JSON
+    function normalizeState(raw) {
+      if (!isPlainObject(raw)) return null;
+      const def = createDefaultState();
+      const activeWorkout = WORKOUTS[raw.activeWorkout] ? raw.activeWorkout : def.activeWorkout;
+      const history = Array.isArray(raw.history)
+        ? raw.history.filter(h => isPlainObject(h) && typeof h.date === "string" && typeof h.workout === "string")
+        : [];
+      const goalsRaw = isPlainObject(raw.goals) ? raw.goals : {};
+      return {
+        activeWorkout,
+        swapped: isPlainObject(raw.swapped) ? raw.swapped : {},
+        logs: isPlainObject(raw.logs) ? raw.logs : {},
+        previous: isPlainObject(raw.previous) ? raw.previous : {},
+        prs: isPlainObject(raw.prs) ? raw.prs : {},
+        history,
+        habits: isPlainObject(raw.habits) ? raw.habits : {},
+        goals: {
+          fat: Number.isFinite(Number(goalsRaw.fat)) ? Number(goalsRaw.fat) : def.goals.fat,
+          waist: Number.isFinite(Number(goalsRaw.waist)) ? Number(goalsRaw.waist) : def.goals.waist,
+          weight: Number.isFinite(Number(goalsRaw.weight)) ? Number(goalsRaw.weight) : def.goals.weight
+        }
+      };
+    }
+
+    function loadInitialState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        return normalizeState(parsed) || createDefaultState();
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadInitialState();
     const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
-    // Audio beep simples
-    function playBeep() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.frequency.value = 880;
-        gain.gain.value = 0.12;
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
-      } catch (e) {}
+    // Datas no fuso horário local (evita virar o dia às 21h no Brasil)
+    function getLocalDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
-    // Timer de descanso
-    let restSec = 0, restInterval = null;
-    function startRest(seconds) {
+    function formatDateBR(dateKey) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return dateKey;
+      const [y, m, d] = dateKey.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    // Toast feedback
+    let toastTimer = null;
+    function showToast(msg, type = "info") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `toast show ${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    // Áudio e vibração ao finalizar descanso
+    let sharedAudioCtx = null;
+    function unlockAudio() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
+        if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume();
+      } catch {}
+    }
+
+    function notifyRestFinished() {
+      try {
+        if (navigator.vibrate) navigator.vibrate([220, 100, 220]);
+      } catch {}
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
+        if (sharedAudioCtx.state === "suspended") sharedAudioCtx.resume();
+        const osc = sharedAudioCtx.createOscillator();
+        const gain = sharedAudioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(sharedAudioCtx.destination);
+        osc.frequency.value = 880;
+        gain.gain.value = 0.14;
+        osc.start();
+        osc.stop(sharedAudioCtx.currentTime + 0.24);
+      } catch {}
+    }
+
+    // Timer de descanso baseado em timestamp real (preciso mesmo com tela desligada)
+    let restEndTime = 0;
+    let restPausedRemaining = null;
+    let restInterval = null;
+    let restContextName = "";
+
+    function getRestRemainingSeconds() {
+      if (restPausedRemaining !== null) return restPausedRemaining;
+      return Math.max(0, Math.ceil((restEndTime - Date.now()) / 1000));
+    }
+
+    function updateRestDisplay() {
+      const sec = getRestRemainingSeconds();
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      document.getElementById("restDisplay").textContent = `${m}:${s}`;
+      const pauseBtn = document.getElementById("restPause");
+      pauseBtn.textContent = restPausedRemaining !== null ? "▶️" : "⏸️";
+      document.getElementById("restLabel").textContent = restContextName
+        ? `DESCANSO • ${restContextName}`
+        : "DESCANSO";
+    }
+
+    function stopRestTimer(completed = false) {
       clearInterval(restInterval);
-      restSec = seconds;
+      restInterval = null;
+      restEndTime = 0;
+      restPausedRemaining = null;
+      document.getElementById("restBar").classList.remove("active");
+      if (completed) {
+        notifyRestFinished();
+        document.body.classList.add("timer-flash");
+        setTimeout(() => document.body.classList.remove("timer-flash"), 1600);
+      }
+    }
+
+    function tickRest() {
+      if (restPausedRemaining !== null) return;
+      const rem = getRestRemainingSeconds();
+      updateRestDisplay();
+      if (rem <= 0) stopRestTimer(true);
+    }
+
+    function startRest(seconds, exerciseName = "") {
+      clearInterval(restInterval);
+      restPausedRemaining = null;
+      restContextName = exerciseName;
+      restEndTime = Date.now() + seconds * 1000;
       document.getElementById("restBar").classList.add("active");
       updateRestDisplay();
-      restInterval = setInterval(() => {
-        restSec--;
-        updateRestDisplay();
-        if (restSec <= 0) {
-          clearInterval(restInterval);
-          document.getElementById("restBar").classList.remove("active");
-          playBeep();
-          document.body.classList.add("timer-flash");
-          setTimeout(() => document.body.classList.remove("timer-flash"), 1600);
-        }
-      }, 1000);
+      restInterval = setInterval(tickRest, 250);
     }
-    function updateRestDisplay() {
-      const m = String(Math.floor(Math.max(0, restSec) / 60)).padStart(2, "0");
-      const s = String(Math.max(0, restSec) % 60).padStart(2, "0");
-      document.getElementById("restDisplay").textContent = `${m}:${s}`;
+
+    document.getElementById("restPause").onclick = () => {
+      if (restPausedRemaining === null) {
+        restPausedRemaining = getRestRemainingSeconds();
+      } else {
+        restEndTime = Date.now() + restPausedRemaining * 1000;
+        restPausedRemaining = null;
+      }
+      updateRestDisplay();
+    };
+    document.getElementById("restMinus").onclick = () => {
+      if (restPausedRemaining !== null) {
+        restPausedRemaining = Math.max(5, restPausedRemaining - 15);
+      } else {
+        const nextSec = Math.max(5, getRestRemainingSeconds() - 15);
+        restEndTime = Date.now() + nextSec * 1000;
+      }
+      updateRestDisplay();
+    };
+    document.getElementById("restPlus").onclick = () => {
+      if (restPausedRemaining !== null) {
+        restPausedRemaining += 15;
+      } else {
+        restEndTime += 15000;
+      }
+      updateRestDisplay();
+    };
+    document.getElementById("restSkip").onclick = () => stopRestTimer(false);
+
+    // Mantém cada variação (principal vs substituto) com logs, anterior e PR isolados
+    function getVariantKey(ex) {
+      return state.swapped[ex.id] ? `${ex.id}__backup` : ex.id;
     }
-    document.getElementById("restMinus").onclick = () => { restSec = Math.max(5, restSec - 15); updateRestDisplay(); };
-    document.getElementById("restPlus").onclick = () => { restSec += 15; updateRestDisplay(); };
-    document.getElementById("restSkip").onclick = () => { clearInterval(restInterval); document.getElementById("restBar").classList.remove("active"); };
+
+    function getExDisplayName(ex) {
+      return state.swapped[ex.id] ? ex.backup : ex.name;
+    }
+
+    function getColumnsMeta(ex) {
+      if (ex.type === "time") {
+        return { col1: "+Kg", col2: "Seg", ph1: "0", ph2: ex.reps, step1: "0.5" };
+      }
+      if (ex.type === "cardio") {
+        return { col1: "Nível", col2: "Min", ph1: "-", ph2: ex.reps, step1: "1" };
+      }
+      return { col1: "Kg", col2: "Reps", ph1: "kg", ph2: ex.reps, step1: "0.5" };
+    }
+
+    function formatPreviousText(ex, prevEntry) {
+      if (!prevEntry) return "—";
+      const hasVal1 = prevEntry.kg !== "" && prevEntry.kg !== undefined && prevEntry.kg !== null;
+      const hasVal2 = prevEntry.reps !== "" && prevEntry.reps !== undefined && prevEntry.reps !== null;
+      if (!hasVal1 && !hasVal2) return "—";
+      if (ex.type === "time") {
+        const extra = hasVal1 && Number(prevEntry.kg) > 0 ? `+${prevEntry.kg}kg • ` : "";
+        return `${extra}${hasVal2 ? prevEntry.reps : "-"}s`;
+      }
+      if (ex.type === "cardio") {
+        const lvl = hasVal1 ? `Nv ${prevEntry.kg} • ` : "";
+        return `${lvl}${hasVal2 ? prevEntry.reps : "-"} min`;
+      }
+      if (!hasVal1) return "—";
+      return `${prevEntry.kg}kg × ${hasVal2 ? prevEntry.reps : "-"}`;
+    }
+
+    function getExLogs(ex) {
+      const key = getVariantKey(ex);
+      if (!Array.isArray(state.logs[key]) || state.logs[key].length !== ex.sets) {
+        const prev = Array.isArray(state.previous[key]) ? state.previous[key] : [];
+        const existing = Array.isArray(state.logs[key]) ? state.logs[key] : [];
+        state.logs[key] = Array.from({ length: ex.sets }, (_, i) => ({
+          kg: existing[i]?.kg ?? prev[i]?.kg ?? "",
+          reps: existing[i]?.reps ?? prev[i]?.reps ?? "",
+          done: Boolean(existing[i]?.done)
+        }));
+      }
+      return state.logs[key];
+    }
+
+    function findExerciseByKey(variantKey) {
+      const baseId = variantKey.replace(/__backup$/, "");
+      for (const w of Object.values(WORKOUTS)) {
+        const found = w.exercises.find(ex => ex.id === baseId);
+        if (found) return found;
+      }
+      return null;
+    }
 
     // Render Pills
     function renderPills() {
@@ -759,44 +1045,45 @@
       renderWorkout();
     };
 
-    window.toggleMenu = (exId) => {
-      document.querySelectorAll(".ex-dropdown").forEach(el => {
-        if (el.id !== "menu-" + exId) el.classList.remove("open");
-      });
-      document.getElementById("menu-" + exId).classList.toggle("open");
+    function closeAllDropdowns() {
+      document.querySelectorAll(".ex-dropdown.open").forEach(el => el.classList.remove("open"));
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".ex-menu-wrap")) closeAllDropdowns();
+    });
+
+    window.toggleMenu = (exId, event) => {
+      if (event) event.stopPropagation();
+      const target = document.getElementById("menu-" + exId);
+      const willOpen = !target.classList.contains("open");
+      closeAllDropdowns();
+      if (willOpen) target.classList.add("open");
     };
 
     window.swapExercise = (exId) => {
       state.swapped[exId] = !state.swapped[exId];
+      closeAllDropdowns();
       saveState();
       renderWorkout();
     };
 
-    function getExLogs(ex) {
-      if (!state.logs[ex.id]) {
-        const prev = state.previous[ex.id] || [];
-        state.logs[ex.id] = Array.from({ length: ex.sets }, (_, i) => ({
-          kg: prev[i]?.kg ?? "",
-          reps: prev[i]?.reps ?? "",
-          done: false
-        }));
-      }
-      return state.logs[ex.id];
-    }
-
-    window.updateSetField = (exId, idx, field, val) => {
-      state.logs[exId][idx][field] = val;
+    window.updateSetField = (variantKey, idx, field, val) => {
+      if (!state.logs[variantKey]?.[idx]) return;
+      state.logs[variantKey][idx][field] = val;
       saveState();
       updateSessionBar();
     };
 
-    window.toggleSetDone = (exId, idx, restTime) => {
-      const row = state.logs[exId][idx];
+    window.toggleSetDone = (variantKey, idx, restTime) => {
+      unlockAudio();
+      const logs = state.logs[variantKey];
+      if (!logs?.[idx]) return;
+      const row = logs[idx];
       row.done = !row.done;
       if (row.done) {
-        const kg = parseFloat(row.kg) || 0;
-        if (kg > (state.prs[exId] || 0)) state.prs[exId] = kg;
-        startRest(restTime);
+        const ex = findExerciseByKey(variantKey);
+        startRest(restTime, ex ? getExDisplayName(ex) : "");
       }
       saveState();
       renderWorkout();
@@ -804,66 +1091,79 @@
 
     function updateSessionBar() {
       const w = WORKOUTS[state.activeWorkout];
-      let totalSets = 0, doneSets = 0, totalVol = 0;
+      let totalSets = 0, doneSets = 0, totalVol = 0, cardioMin = 0;
       w.exercises.forEach(ex => {
         const logs = getExLogs(ex);
         totalSets += logs.length;
         logs.forEach(s => {
-          if (s.done) {
-            doneSets++;
+          if (!s.done) return;
+          doneSets++;
+          if (ex.type === "strength") {
             totalVol += (parseFloat(s.kg) || 0) * (parseFloat(s.reps) || 0);
+          } else if (ex.type === "cardio") {
+            cardioMin += parseFloat(s.reps) || 0;
           }
         });
       });
       document.getElementById("progressText").textContent = `${doneSets}/${totalSets} séries`;
       document.getElementById("progressFill").style.width = totalSets ? `${(doneSets / totalSets) * 100}%` : "0%";
-      document.getElementById("volumeText").textContent = `${Math.round(totalVol)} kg`;
+      document.getElementById("volumeText").textContent = cardioMin > 0 && totalVol === 0
+        ? `${Math.round(cardioMin)} min`
+        : `${Math.round(totalVol)} kg`;
     }
 
     function renderWorkout() {
       const w = WORKOUTS[state.activeWorkout];
       const container = document.getElementById("workoutContainer");
-      let html = `<div style="margin-bottom:12px;"><h2 style="margin:0;font-size:1.15rem;">${w.name}</h2><div class="ex-meta">${w.subtitle}</div></div>`;
+      let html = `<div style="margin-bottom:12px;"><h2 style="margin:0;font-size:1.15rem;">${escapeHtml(w.name)}</h2><div class="ex-meta">${escapeHtml(w.subtitle)}</div></div>`;
 
       w.exercises.forEach(ex => {
+        const variantKey = getVariantKey(ex);
         const logs = getExLogs(ex);
-        const prev = state.previous[ex.id] || [];
-        const displayName = state.swapped[ex.id] ? ex.backup : ex.name;
-        const maxDone = Math.max(0, ...logs.filter(s => s.done).map(s => parseFloat(s.kg) || 0));
-        const hasPR = maxDone > 0 && maxDone >= (state.prs[ex.id] || 0);
+        const prev = Array.isArray(state.previous[variantKey]) ? state.previous[variantKey] : [];
+        const displayName = getExDisplayName(ex);
+        const altName = state.swapped[ex.id] ? ex.name : ex.backup;
+        const cols = getColumnsMeta(ex);
+
+        const committedPR = parseFloat(state.prs[variantKey]) || 0;
+        const maxDone = ex.type === "strength"
+          ? Math.max(0, ...logs.filter(s => s.done).map(s => parseFloat(s.kg) || 0))
+          : 0;
+        const isNewPR = ex.type === "strength" && maxDone > 0 && maxDone > committedPR;
+        const metaExtra = ex.type === "strength" && committedPR > 0 ? ` • Recorde: ${committedPR} kg` : "";
 
         html += `
           <div class="card">
             <div class="card-header">
               <div>
                 <h3 class="ex-title">
-                  ${displayName}
+                  ${escapeHtml(displayName)}
                   ${ex.unilateral ? '<span class="badge badge-esq">ESQ primeiro</span>' : ''}
-                  ${hasPR ? '<span class="badge badge-pr">PR ' + maxDone + 'kg</span>' : ''}
+                  ${isNewPR ? `<span class="badge badge-pr">🏆 Novo PR ${maxDone}kg</span>` : ''}
                 </h3>
-                <div class="ex-meta">Alvo: ${ex.sets} × ${ex.reps} • Descanso: ${ex.rest}s</div>
+                <div class="ex-meta">Alvo: ${escapeHtml(ex.sets)} × ${escapeHtml(ex.reps)}${ex.type === 'time' ? 's' : ex.type === 'cardio' ? ' min' : ''} • Descanso: ${ex.rest}s${metaExtra}</div>
               </div>
               <div class="ex-menu-wrap">
-                <button class="menu-btn" onclick="toggleMenu('${ex.id}')">•••</button>
+                <button class="menu-btn" aria-label="Opções de ${escapeHtml(displayName)}" onclick="toggleMenu('${ex.id}', event)">•••</button>
                 <div class="ex-dropdown" id="menu-${ex.id}">
-                  <button onclick="swapExercise('${ex.id}')">🔄 Trocar (${state.swapped[ex.id] ? ex.name : ex.backup})</button>
-                  <a href="${ex.video}" target="_blank" rel="noopener">▶️ Ver vídeo de execução</a>
+                  <button onclick="swapExercise('${ex.id}')">🔄 Trocar (${escapeHtml(altName)})</button>
+                  <a href="${ex.video}" target="_blank" rel="noopener" onclick="closeAllDropdowns()">▶️ Ver vídeo de execução</a>
                 </div>
               </div>
             </div>
 
             <div class="set-grid set-head">
-              <div>Série</div><div>Anterior</div><div>Kg</div><div>Reps</div><div>OK</div>
+              <div>Série</div><div>Anterior</div><div>${cols.col1}</div><div>${cols.col2}</div><div>OK</div>
             </div>
             ${logs.map((s, i) => {
-              const pText = prev[i] && prev[i].kg ? `${prev[i].kg}kg × ${prev[i].reps || '-'}` : '—';
+              const pText = formatPreviousText(ex, prev[i]);
               return `
                 <div class="set-grid set-row ${s.done ? 'done' : ''}">
                   <div class="set-num tabular">${i + 1}</div>
-                  <div class="set-prev tabular">${pText}</div>
-                  <input class="set-input tabular" type="number" inputmode="decimal" placeholder="kg" value="${s.kg}" oninput="updateSetField('${ex.id}', ${i}, 'kg', this.value)" />
-                  <input class="set-input tabular" type="number" inputmode="numeric" placeholder="${ex.reps}" value="${s.reps}" oninput="updateSetField('${ex.id}', ${i}, 'reps', this.value)" />
-                  <button class="check-btn" onclick="toggleSetDone('${ex.id}', ${i}, ${ex.rest})">✓</button>
+                  <div class="set-prev tabular">${escapeHtml(pText)}</div>
+                  <input class="set-input tabular" type="number" step="${cols.step1}" inputmode="decimal" placeholder="${cols.ph1}" value="${escapeHtml(s.kg)}" oninput="updateSetField('${variantKey}', ${i}, 'kg', this.value)" />
+                  <input class="set-input tabular" type="number" inputmode="numeric" placeholder="${escapeHtml(cols.ph2)}" value="${escapeHtml(s.reps)}" oninput="updateSetField('${variantKey}', ${i}, 'reps', this.value)" />
+                  <button class="check-btn" aria-label="Concluir série ${i + 1}" onclick="toggleSetDone('${variantKey}', ${i}, ${ex.rest})">✓</button>
                 </div>
               `;
             }).join("")}
@@ -878,30 +1178,57 @@
     // Finalizar treino
     document.getElementById("btnFinishWorkout").onclick = () => {
       const w = WORKOUTS[state.activeWorkout];
-      let vol = 0, doneSets = 0;
+      let vol = 0, doneSets = 0, newPRs = 0;
+
       w.exercises.forEach(ex => {
         const logs = getExLogs(ex);
-        state.previous[ex.id] = logs.map(s => ({ kg: s.kg, reps: s.reps }));
+        const hasDone = logs.some(s => s.done);
+        if (!hasDone) return;
+
+        const variantKey = getVariantKey(ex);
+        const prevArr = Array.isArray(state.previous[variantKey]) ? state.previous[variantKey] : [];
+        state.previous[variantKey] = logs.map((s, idx) =>
+          s.done ? { kg: s.kg, reps: s.reps } : (prevArr[idx] || { kg: s.kg, reps: s.reps })
+        );
+
+        let exMaxKg = 0;
         logs.forEach(s => {
-          if (s.done) {
-            doneSets++;
-            vol += (parseFloat(s.kg) || 0) * (parseFloat(s.reps) || 0);
+          if (!s.done) return;
+          doneSets++;
+          if (ex.type === "strength") {
+            const kg = parseFloat(s.kg) || 0;
+            const reps = parseFloat(s.reps) || 0;
+            vol += kg * reps;
+            if (kg > exMaxKg) exMaxKg = kg;
           }
           s.done = false;
         });
+
+        if (ex.type === "strength" && exMaxKg > (parseFloat(state.prs[variantKey]) || 0)) {
+          state.prs[variantKey] = exMaxKg;
+          newPRs++;
+        }
       });
-      if (doneSets === 0) return alert("Marque pelo menos 1 série concluída antes de finalizar.");
+
+      if (doneSets === 0) {
+        showToast("Marque pelo menos 1 série concluída antes de finalizar.", "warn");
+        return;
+      }
+
+      stopRestTimer(false);
       state.history.unshift({
-        date: new Date().toISOString().slice(0, 10),
+        date: getLocalDateKey(),
         workout: w.name,
         sets: doneSets,
         volume: Math.round(vol)
       });
+
       saveState();
       renderWorkout();
       renderHistory();
       renderHeatmap();
-      alert(`Treino salvo! ${doneSets} séries • Volume total: ${Math.round(vol)} kg.`);
+      const prTxt = newPRs > 0 ? ` • ${newPRs} novo(s) PR!` : "";
+      showToast(`Treino salvo! ${doneSets} séries • ${Math.round(vol)} kg${prTxt}`, "success");
     };
 
     // Metas
@@ -916,56 +1243,73 @@
         { label: "Peso Corporal", cur: 90.9, start: 92.3, goal: state.goals.weight, unit: " kg" }
       ];
       document.getElementById("goalsContainer").innerHTML = items.map(it => {
-        const dist = Math.max(0, (it.cur - it.goal)).toFixed(1);
-        const pct = Math.min(100, Math.max(8, ((it.start - it.cur) / Math.max(0.1, it.start - it.goal)) * 100));
+        const dist = Math.max(0, it.cur - it.goal).toFixed(1);
+        const totalDelta = it.start - it.goal;
+        let pct = 0;
+        if (it.cur <= it.goal) pct = 100;
+        else if (totalDelta > 0) pct = Math.min(100, Math.max(0, ((it.start - it.cur) / totalDelta) * 100));
+
         return `
           <div class="goal-row">
             <div class="goal-top">
               <span><strong>${it.label}</strong>: ${it.cur}${it.unit} → Meta ${it.goal}${it.unit}</span>
-              <span class="tabular" style="color:var(--accent);">Faltam ${dist}${it.unit}</span>
+              <span class="tabular" style="color:var(--accent);">${Number(dist) === 0 ? 'Meta batida!' : `Faltam ${dist}${it.unit}`}</span>
             </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
           </div>
         `;
       }).join("");
     }
+
     ["goalFat", "goalWaist", "goalWeight"].forEach(id => {
       document.getElementById(id).oninput = () => {
-        state.goals.fat = parseFloat(document.getElementById("goalFat").value) || 16;
-        state.goals.waist = parseFloat(document.getElementById("goalWaist").value) || 90;
-        state.goals.weight = parseFloat(document.getElementById("goalWeight").value) || 86;
+        const fat = parseFloat(document.getElementById("goalFat").value);
+        const waist = parseFloat(document.getElementById("goalWaist").value);
+        const weight = parseFloat(document.getElementById("goalWeight").value);
+        if (Number.isFinite(fat)) state.goals.fat = fat;
+        if (Number.isFinite(waist)) state.goals.waist = waist;
+        if (Number.isFinite(weight)) state.goals.weight = weight;
         saveState();
         renderGoals();
       };
     });
 
-    // Heatmap
+    // Heatmap (datas locais)
     function renderHeatmap() {
-      const dates = new Set(state.history.map(h => h.date));
+      const counts = {};
+      state.history.forEach(h => {
+        counts[h.date] = (counts[h.date] || 0) + 1;
+      });
       const today = new Date();
       let html = "";
       for (let i = 83; i >= 0; i--) {
         const d = new Date(today);
         d.setDate(today.getDate() - i);
-        const key = d.toISOString().slice(0, 10);
-        html += `<div class="heat-cell ${dates.has(key) ? 'l2' : ''}" title="${key}"></div>`;
+        const key = getLocalDateKey(d);
+        const c = counts[key] || 0;
+        const cls = c >= 2 ? "l2" : c === 1 ? "l2" : "";
+        html += `<div class="heat-cell ${cls}" title="${formatDateBR(key)}${c ? ` (${c} treino${c > 1 ? 's' : ''})` : ''}"></div>`;
       }
       document.getElementById("heatmap").innerHTML = html;
     }
 
-    // Hábitos
+    // Hábitos (data local)
     function renderHabits() {
-      const today = new Date().toISOString().slice(0, 10);
-      if (!state.habits[today]) state.habits[today] = HABITS.map(() => false);
+      const today = getLocalDateKey();
+      if (!Array.isArray(state.habits[today]) || state.habits[today].length !== HABITS.length) {
+        state.habits[today] = HABITS.map((_, i) => Boolean(state.habits[today]?.[i]));
+      }
       document.getElementById("habitsList").innerHTML = HABITS.map((h, i) => `
         <label class="habit-item">
           <input type="checkbox" ${state.habits[today][i] ? 'checked' : ''} onchange="toggleHabit(${i})" />
-          <span>${h}</span>
+          <span>${escapeHtml(h)}</span>
         </label>
       `).join("");
     }
+
     window.toggleHabit = (i) => {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getLocalDateKey();
+      if (!Array.isArray(state.habits[today])) state.habits[today] = HABITS.map(() => false);
       state.habits[today][i] = !state.habits[today][i];
       saveState();
     };
@@ -980,10 +1324,10 @@
       el.innerHTML = state.history.map(h => `
         <div class="hist-item">
           <div>
-            <strong>${h.workout}</strong>
-            <div class="ex-meta">${h.date} • ${h.sets} séries</div>
+            <strong>${escapeHtml(h.workout)}</strong>
+            <div class="ex-meta">${escapeHtml(formatDateBR(h.date))} • ${Number(h.sets) || 0} séries</div>
           </div>
-          <div class="tabular" style="font-weight:800; color:var(--accent);">${h.volume} kg</div>
+          <div class="tabular" style="font-weight:800; color:var(--accent);">${Number(h.volume) || 0} kg</div>
         </div>
       `).join("");
     }
@@ -998,68 +1342,155 @@
       };
     });
 
-    // Modo Foco & Wake Lock
+    // Modo Foco & Wake Lock com tratamento de erro e visibilitychange
     document.getElementById("btnFocus").onclick = (e) => {
       document.body.classList.toggle("focus-mode");
-      e.target.classList.toggle("active");
+      e.currentTarget.classList.toggle("active");
     };
+
     let wakeLock = null;
-    document.getElementById("btnWake").onclick = async (e) => {
-      if (!("wakeLock" in navigator)) return alert("Seu navegador não suporta Wake Lock.");
-      if (wakeLock) {
-        await wakeLock.release(); wakeLock = null; e.target.classList.remove("active");
+    let wakeLockDesired = false;
+    const btnWake = document.getElementById("btnWake");
+
+    async function requestWakeLock() {
+      if (!("wakeLock" in navigator)) {
+        showToast("Seu navegador não suporta manter a tela acesa.", "warn");
+        return false;
+      }
+      try {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => {
+          wakeLock = null;
+          if (!wakeLockDesired || document.visibilityState === "visible") {
+            if (!wakeLockDesired) btnWake.classList.remove("active");
+          }
+        });
+        btnWake.classList.add("active");
+        return true;
+      } catch {
+        wakeLock = null;
+        wakeLockDesired = false;
+        btnWake.classList.remove("active");
+        showToast("Não foi possível ativar o bloqueio de tela.", "warn");
+        return false;
+      }
+    }
+
+    btnWake.onclick = async () => {
+      if (wakeLockDesired) {
+        wakeLockDesired = false;
+        btnWake.classList.remove("active");
+        if (wakeLock) {
+          try { await wakeLock.release(); } catch {}
+          wakeLock = null;
+        }
+        showToast("Tela liberada para apagar normalmente.");
       } else {
-        wakeLock = await navigator.wakeLock.request("screen"); e.target.classList.add("active");
+        wakeLockDesired = true;
+        const ok = await requestWakeLock();
+        if (ok) showToast("Tela mantida acesa durante o treino.", "success");
       }
     };
 
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState === "visible") {
+        if (restInterval) tickRest();
+        if (wakeLockDesired && !wakeLock) await requestWakeLock();
+      }
+    });
+
     // Calculadora de anilhas
     function calcPlates() {
-      const total = parseFloat(document.getElementById("plateTotal").value) || 20;
-      let side = (total - 20) / 2;
-      if (side <= 0) {
-        document.getElementById("platesOut").textContent = "Apenas a barra (20 kg).";
+      const total = parseFloat(document.getElementById("plateTotal").value);
+      const bar = parseFloat(document.getElementById("barWeight").value) || 0;
+      const out = document.getElementById("platesOut");
+
+      if (!Number.isFinite(total) || total <= 0) {
+        out.textContent = "Informe um peso total válido.";
         return;
       }
+      if (total < bar) {
+        out.innerHTML = `<span style="color:var(--amber);">O peso total (${total} kg) é menor que a barra selecionada (${bar} kg).</span>`;
+        return;
+      }
+      if (total === bar) {
+        out.textContent = bar > 0 ? `Apenas a barra (${bar} kg).` : "0 kg (sem anilhas).";
+        return;
+      }
+
+      let side = (total - bar) / 2;
       const sizes = [20, 15, 10, 5, 2.5, 1.25];
       const used = [];
       sizes.forEach(p => {
-        while (side >= p - 0.001) { used.push(p + "kg"); side -= p; }
+        while (side >= p - 0.001) {
+          used.push(p + "kg");
+          side = Math.round((side - p) * 1000) / 1000;
+        }
       });
-      document.getElementById("platesOut").innerHTML = `<strong>Cada lado da barra:</strong><br>${used.join(" + ") || "—"}`;
+
+      const warnHtml = side >= 0.01
+        ? `<div class="plate-warn">Faltaram ${side.toFixed(2).replace(".", ",")} kg por lado (peso não exato para anilhas até 1,25 kg).</div>`
+        : "";
+      out.innerHTML = `<strong>Cada lado${bar > 0 ? ` (barra ${bar} kg)` : ""}:</strong><br>${used.join(" + ") || "—"}${warnHtml}`;
     }
-    document.getElementById("btnPlates").onclick = () => { document.getElementById("platesModal").classList.add("open"); calcPlates(); };
-    document.getElementById("closePlates").onclick = () => document.getElementById("platesModal").classList.remove("open");
+
+    const platesModal = document.getElementById("platesModal");
+    document.getElementById("btnPlates").onclick = () => { platesModal.classList.add("open"); calcPlates(); };
+    document.getElementById("closePlates").onclick = () => platesModal.classList.remove("open");
+    platesModal.onclick = (e) => { if (e.target === platesModal) platesModal.classList.remove("open"); };
     document.getElementById("plateTotal").oninput = calcPlates;
+    document.getElementById("barWeight").onchange = calcPlates;
 
     // Backup Export / Import / Reset
     document.getElementById("btnExport").onclick = () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `backup_treino_${new Date().toISOString().slice(0,10)}.json`;
+      a.href = url;
+      a.download = `backup_treino_${getLocalDateKey()}.json`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Backup exportado!", "success");
     };
+
     document.getElementById("inputImport").onchange = (e) => {
       const file = e.target.files[0];
+      e.target.value = "";
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          state = JSON.parse(reader.result);
+          const parsed = JSON.parse(reader.result);
+          const validated = normalizeState(parsed);
+          if (!validated || (!("history" in parsed) && !("logs" in parsed) && !("previous" in parsed))) {
+            showToast("JSON inválido: estrutura de backup não reconhecida.", "error");
+            return;
+          }
+          state = validated;
           saveState();
-          location.reload();
-        } catch { alert("Arquivo JSON inválido."); }
+          renderPills();
+          renderWorkout();
+          renderGoals();
+          renderHeatmap();
+          renderHabits();
+          renderHistory();
+          showToast("Backup importado com sucesso!", "success");
+        } catch {
+          showToast("Arquivo JSON inválido.", "error");
+        }
       };
       reader.readAsText(file);
     };
+
     document.getElementById("btnResetToday").onclick = () => {
       if (!confirm("Desmarcar todas as séries do treino atual?")) return;
       WORKOUTS[state.activeWorkout].exercises.forEach(ex => {
-        if (state.logs[ex.id]) state.logs[ex.id].forEach(s => s.done = false);
+        const key = getVariantKey(ex);
+        if (state.logs[key]) state.logs[key].forEach(s => s.done = false);
       });
       saveState();
       renderWorkout();
+      showToast("Séries do treino atual desmarcadas.");
     };
 
     // Inicialização
