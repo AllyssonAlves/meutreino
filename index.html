@@ -404,7 +404,7 @@
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
       z-index: 35;
     }
@@ -493,6 +493,83 @@
     .index-pill .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
     .index-pill .val { font-size: 1rem; font-weight: 800; margin: 2px 0; }
     .index-pill .sub { font-size: 0.68rem; font-weight: 700; }
+
+    /* Dicas do treino & Guia visual do exercício */
+    .workout-tips-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .workout-tips-box summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .workout-tips-box summary::-webkit-details-marker { display: none; }
+    .workout-tips-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .workout-tips-body p { margin: 0 0 8px; color: var(--text); }
+    .workout-tips-body p:last-child { margin-bottom: 0; }
+    .card-actions { display: flex; align-items: center; gap: 6px; }
+    .guide-btn {
+      background: var(--accent-glow);
+      border: 1px solid rgba(20, 184, 166, 0.38);
+      color: var(--accent);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .guide-svg-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 10px 0 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .guide-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.85rem; }
+    .guide-list li { margin-bottom: 5px; }
+
+    /* Gráfico Evolução & Metas */
+    .chart-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 8px; }
+    .chart-tab {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chart-tab.active { background: var(--accent); color: #041311; border-color: var(--accent); }
+    .chart-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
     .plate-form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -594,6 +671,8 @@
     <section id="tab-evolucao" class="tab-pane">
       <div class="kpi-grid" id="kpiGrid"></div>
 
+      <div class="card" id="evolutionChartCard"></div>
+
       <div class="card">
         <div class="card-header">
           <div>
@@ -640,26 +719,7 @@
       </div>
     </section>
 
-    <!-- ABA 3: DICAS & HÁBITOS -->
-    <section id="tab-dicas" class="tab-pane">
-      <div class="card">
-        <h3 class="ex-title">Checklist Diário</h3>
-        <div class="ex-meta" style="margin-bottom:8px;">Foco para destravar a cintura (96 cm) e RCQ (0,91)</div>
-        <div id="habitsList"></div>
-      </div>
-
-      <div class="card">
-        <h3 class="ex-title">Regras da Sua Ficha</h3>
-        <div class="ex-meta" style="margin-top:8px; color:var(--text);">
-          <p><strong>1. Lado esquerdo primeiro:</strong> Em Remada Unilateral, Afundo Búlgaro, Rosca e Tríceps Unilateral, comece pelo lado esquerdo (braço 33,5 vs 34,5 cm; coxa 61,5 vs 63,0 cm) e não faça mais reps no direito.</p>
-          <p><strong>2. Cardio Zona 2:</strong> 20–25 min após Superior (Seg/Qui) + 40–45 min na Quarta, em ritmo conversável.</p>
-          <p><strong>3. Progressão dupla:</strong> Só suba 1–2 kg quando bater o topo da faixa de repetições em todas as séries com boa técnica.</p>
-          <p><strong>4. Próxima avaliação:</strong> Pedir ao avaliador para conferir as dobras zeradas (0,0 mm em bíceps e panturrilha medial).</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABA 4: HISTÓRICO & BACKUP -->
+    <!-- ABA 3: HISTÓRICO & BACKUP -->
     <section id="tab-historico" class="tab-pane">
       <div class="card">
         <h3 class="ex-title">Treinos Concluídos</h3>
@@ -699,9 +759,27 @@
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="treino"><span class="ico">🏋️</span>Treino</button>
     <button class="nav-btn" data-tab="evolucao"><span class="ico">📈</span>Evolução</button>
-    <button class="nav-btn" data-tab="dicas"><span class="ico">💡</span>Dicas</button>
     <button class="nav-btn" data-tab="historico"><span class="ico">🗂️</span>Histórico</button>
   </nav>
+
+  <!-- Modal Guia / Como Fazer Exercício -->
+  <div class="modal-backdrop" id="exerciseGuideModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <h3 id="guideTitle" style="margin:0;">Execução</h3>
+          <div class="ex-meta" id="guideMuscles"></div>
+        </div>
+        <button class="btn-sm" id="closeGuideTop">✕</button>
+      </div>
+      <div class="guide-svg-box" id="guideSvgBox"></div>
+      <div style="font-size:0.78rem; font-weight:800; color:var(--accent); text-transform:uppercase;">Como executar</div>
+      <ul class="guide-list" id="guideCues"></ul>
+      <div class="plate-warn" id="guideMistake" style="margin-top:10px;"></div>
+      <a class="btn-primary" id="guideVideoLink" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; margin-top:12px;">▶️ Assistir vídeo de execução (YouTube)</a>
+      <button class="btn-secondary" id="closeGuide" style="width:100%; margin-top:8px;">Fechar</button>
+    </div>
+  </div>
 
   <!-- Modal Calculadora de Anilhas -->
   <div class="modal-backdrop" id="platesModal">
@@ -914,23 +992,172 @@
       }
     };
 
-    const HABITS = [
-      "Beber pelo menos 3L de água",
-      "Bater meta de proteína nas refeições",
-      "Evitar calorias líquidas / ultraprocessados",
-      "Dormir 7h+ para controlar cortisol e retenção"
-    ];
+    const WORKOUT_TIPS = {
+      A: [
+        "Lado esquerdo primeiro: na Remada Unilateral, comece pelo braço esquerdo (33,5 vs 34,5 cm) e não faça mais reps no direito.",
+        "Escápulas encaixadas no Supino e na Puxada Alta para proteger ombros e melhorar postura.",
+        "Ao finalizar: 20–25 min de Cardio Zona 2 em ritmo conversável."
+      ],
+      B: [
+        "Foco na coxa esquerda (61,5 vs 63,0 cm): comece o Afundo Búlgaro pela perna esquerda e iguale as reps na direita.",
+        "No Agachamento e Stiff, mantenha o core firme e desça controlado (2–3s) antes de subir.",
+        "Na Prancha, contraia glúteos e abdome sem deixar a lombar cair."
+      ],
+      C: [
+        "Inicie Rosca e Tríceps Unilateral pelo braço esquerdo e pare o direito na mesma contagem.",
+        "No Supino Inclinado e Remada Baixa, busque amplitude completa sem usar impulso do tronco.",
+        "Ao finalizar: 20–25 min de Cardio Zona 2 em ritmo conversável."
+      ],
+      D: [
+        "Controle a descida no Leg Press e na Mesa Flexora para maximizar estímulo sem sobrecarregar o joelho.",
+        "Na Panturrilha, faça pausa de 1s embaixo (alongamento) e 1s no topo.",
+        "No Pallof Press, comece pelo lado mais fraco e resista à rotação do cabo."
+      ],
+      CARDIO: [
+        "Mantenha ritmo conversável (Zona 2: ~65–75% da FCmáx) por 40–45 min contínuos.",
+        "Sessão chave para acelerar a redução de cintura (96,0 cm) e melhorar o RCQ (0,91)."
+      ]
+    };
+
+    const EXERCISE_GUIDES = {
+      supino_reto: {
+        muscles: "Peitoral maior • Deltóide anterior • Tríceps",
+        pose: "bench_press",
+        cues: ["Apoie pés firmes no chão e junte as escápulas no banco.", "Desça a barra/carga até a linha média do peito com cotovelos a ~45°.", "Empurre mantendo os punhos neutros e sem tirar o quadril do banco."],
+        mistake: "Evite abrir os cotovelos a 90° ou quicar a barra no peito."
+      },
+      puxada_alta: {
+        muscles: "Latíssimo do dorso • Bíceps • Trapézio inferior",
+        pose: "pulldown",
+        cues: ["Segure um pouco além da largura dos ombros e incline o tronco levemente (~10°).", "Puxe trazendo os cotovelos em direção às costelas até a barra chegar perto do queixo/peito superior.", "Controle a subida estendendo os braços sem soltar os ombros."],
+        mistake: "Evite balançar o corpo para trás ou puxar usando só os braços."
+      },
+      elev_lateral: {
+        muscles: "Deltóide lateral",
+        pose: "lateral_raise",
+        cues: ["Incline o tronco ligeiramente à frente e mantenha cotovelos levemente flexionados.", "Eleve os braços no plano escapular (pouco à frente da linha do corpo) até a altura dos ombros.", "Segure 1s no topo e desça devagar."],
+        mistake: "Evite encolher o trapézio ou usar impulso dos quadris."
+      },
+      remada_uni: {
+        muscles: "Dorsal • Romboides • Bíceps",
+        pose: "row",
+        cues: ["Comece sempre pelo lado ESQUERDO. Apoie mão e joelho firmes, mantendo a coluna neutra.", "Puxe o halter/alça levando o cotovelo em direção ao quadril.", "Pare a direita exatamente na mesma quantidade de repetições feitas à esquerda."],
+        mistake: "Evite girar o tronco na subida ou puxar com o ombro encolhido."
+      },
+      agachamento: {
+        muscles: "Quadríceps • Glúteos • Core",
+        pose: "squat",
+        cues: ["Pés na largura dos ombros, pontas levemente para fora; respire fundo travando o abdome.", "Desça empurrando os joelhos na direção das pontas dos pés até quebrar a paralela se possível.", "Suba empurrando o chão pelo meio do pé e calcanhar."],
+        mistake: "Evite deixar os joelhos colapsarem para dentro (valgo) ou arredondar a lombar."
+      },
+      bulgaro: {
+        muscles: "Quadríceps • Glúteo máximo • Estabilizadores",
+        pose: "lunge",
+        cues: ["Comece pela perna ESQUERDA (61,5 vs 63,0 cm). Apoie o peito do pé traseiro no banco.", "Desça verticalmente com leve inclinação do tronco à frente para ativar glúteo e coxa.", "Empurre pelo calcanhar da frente sem passar o número de reps na direita."],
+        mistake: "Evite colocar os pés alinhados em linha reta (prejudica o equilíbrio)."
+      },
+      stiff: {
+        muscles: "Posteriores de coxa • Glúteos • Eretores da espinha",
+        pose: "hinge",
+        cues: ["Joelhos levemente destravados (fixos) e barra/halteres colados às pernas.", "Empurre o quadril para trás mantendo as costas retas até sentir alongar o posterior.", "Contraia os glúteos para retornar à posição inicial."],
+        mistake: "Evite curvar a coluna lombar ou transformar em agachamento dobrando demais os joelhos."
+      },
+      prancha: {
+        muscles: "Reto abdominal • Transverso • Lombar",
+        pose: "plank",
+        cues: ["Cotovelos alinhados abaixo dos ombros; corpo formando linha reta da cabeça aos calcanhares.", "Contraia glúteos e puxe o umbigo em direção à coluna.", "Respire de forma curta e contínua durante os 30–45s."],
+        mistake: "Evite elevar demais o quadril ou deixar a lombar arqueada para baixo."
+      },
+      supino_inc: {
+        muscles: "Peitoral superior (clavicular) • Deltóide anterior • Tríceps",
+        pose: "bench_press",
+        cues: ["Regule o banco entre 30° e 45°; escápulas retraídas contra o encosto.", "Desça os halteres ao lado do peito superior com cotovelos em ~45°.", "Empurre de forma controlada sem bater os halteres no topo."],
+        mistake: "Evite inclinar demais o banco (>45°), o que transfere o trabalho para os ombros."
+      },
+      remada_baixa: {
+        muscles: "Dorsal médio • Romboides • Trapézio",
+        pose: "row",
+        cues: ["Coluna ereta, peito aberto e joelhos levemente flexionados.", "Puxe o triângulo/barra até próximo ao umbigo juntando as escápulas no final.", "Estenda os braços controlando o retorno sem perder a postura."],
+        mistake: "Evite balançar o tronco para frente e para trás para roubar na carga."
+      },
+      rosca_uni: {
+        muscles: "Bíceps braquial • Braquial",
+        pose: "curl",
+        cues: ["Comece pelo braço ESQUERDO (33,5 vs 34,5 cm). Cotovelo fixo ao lado do tronco.", "Flexione o braço até contrair totalmente o bíceps sem jogar o ombro à frente.", "Desça devagar em 2–3 segundos e iguale as reps no braço direito."],
+        mistake: "Evite balançar a lombar ou adiantar o cotovelo para completar a repetição."
+      },
+      triceps_uni: {
+        muscles: "Tríceps braquial",
+        pose: "triceps",
+        cues: ["Comece pelo braço ESQUERDO. Cotovelo colado na lateral do corpo durante toda a série.", "Estenda o antebraço completamente para baixo contraindo o tríceps.", "Suba de forma controlada até cerca de 90° de flexão."],
+        mistake: "Evite abrir o cotovelo ou usar o peso do tronco para empurrar a polia."
+      },
+      leg_press: {
+        muscles: "Quadríceps • Glúteos",
+        pose: "leg_press",
+        cues: ["Pés na largura dos ombros, bem apoiados na plataforma.", "Desça até ~90° ou máximo sem descolar a lombar/glúteo do banco.", "Empurre sem travar completamente os joelhos no topo."],
+        mistake: "Evite tirar o quadril do assento no final da descida (sobrecarga lombar)."
+      },
+      mesa_flexora: {
+        muscles: "Posteriores de coxa (isquiotibiais)",
+        pose: "leg_curl",
+        cues: ["Alinhe o eixo do joelho com o eixo da máquina e encoste o quadril no banco.", "Flexione os joelhos levando o rolo em direção aos glúteos.", "Controle o retorno por 2–3s sem soltar o peso."],
+        mistake: "Evite levantar o quadril do banco ao fazer força para puxar."
+      },
+      panturrilha: {
+        muscles: "Gastrocnêmio • Sóleo",
+        pose: "calf",
+        cues: ["Apoie a ponta dos pés no degrau e desça o calcanhar ao máximo.", "Faça 1s de pausa alongado embaixo, suba explosivo e segure 1s no topo.", "Mantenha joelhos quase estendidos (no em pé) sem quicar."],
+        mistake: "Evite movimentos curtos e rápidos usando efeito mola do tendão."
+      },
+      pallof: {
+        muscles: "Core anti-rotação • Oblíquos • Transverso",
+        pose: "pallof",
+        cues: ["Posicione-se lateralmente à polia segurando a alça na altura do esterno.", "Empurre a alça à frente estendendo os braços sem deixar o tronco girar.", "Segure 1–2s estendido e retorne ao peito. Faça nos dois lados."],
+        mistake: "Evite deixar os ombros ou o quadril rodarem em direção ao cabo."
+      },
+      cardio_z2: {
+        muscles: "Sistema cardiorrespiratório • Oxidação de gordura",
+        pose: "cardio",
+        cues: ["Ajuste inclinação/carga para manter respiração acelerada, porém ainda capaz de conversar.", "Mantenha cadência constante por 40–45 min (ou 20–25 min pós-treino A/C).", "Evite segurar nos apoios na esteira inclinada para não reduzir o gasto."],
+        mistake: "Evite transformar em treino intenso demais (Zona 4/5) que prejudique a recuperação."
+      }
+    };
+
+    function renderExerciseSvg(pose) {
+      const stroke = "#14B8A6";
+      const body = "#94A3B8";
+      const accent = "#10B981";
+      const shapes = {
+        bench_press: `<rect x="40" y="92" width="140" height="10" rx="4" fill="#243047"/><rect x="65" y="102" width="8" height="20" fill="#243047"/><rect x="145" y="102" width="8" height="20" fill="#243047"/><line x1="65" y1="84" x2="145" y2="84" stroke="${body}" stroke-width="8" stroke-linecap="round"/><circle cx="155" cy="78" r="9" fill="${body}"/><line x1="115" y1="84" x2="115" y2="44" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/><line x1="88" y1="44" x2="142" y2="44" stroke="${accent}" stroke-width="5" stroke-linecap="round"/><circle cx="88" cy="44" r="6" fill="${accent}"/><circle cx="142" cy="44" r="6" fill="${accent}"/>`,
+        pulldown: `<line x1="45" y1="22" x2="175" y2="22" stroke="#243047" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="22" x2="110" y2="46" stroke="${accent}" stroke-width="3" stroke-dasharray="4 3"/><line x1="72" y1="46" x2="148" y2="46" stroke="${accent}" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="66" r="9" fill="${body}"/><line x1="110" y1="76" x2="110" y2="112" stroke="${stroke}" stroke-width="8" stroke-linecap="round"/><polyline points="78,48 92,78 110,82 128,78 142,48" fill="none" stroke="${body}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+        lateral_raise: `<circle cx="110" cy="30" r="9" fill="${body}"/><line x1="110" y1="42" x2="110" y2="88" stroke="${body}" stroke-width="8" stroke-linecap="round"/><line x1="110" y1="88" x2="98" y2="122" stroke="${body}" stroke-width="6" stroke-linecap="round"/><line x1="110" y1="88" x2="122" y2="122" stroke="${body}" stroke-width="6" stroke-linecap="round"/><polyline points="50,54 80,50 110,50 140,50 170,54" fill="none" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/><circle cx="46" cy="56" r="6" fill="${accent}"/><circle cx="174" cy="56" r="6" fill="${accent}"/>`,
+        row: `<rect x="48" y="88" width="90" height="8" rx="4" fill="#243047"/><circle cx="152" cy="50" r="9" fill="${body}"/><line x1="82" y1="70" x2="142" y2="58" stroke="${stroke}" stroke-width="8" stroke-linecap="round"/><line x1="82" y1="70" x2="78" y2="116" stroke="${body}" stroke-width="6" stroke-linecap="round"/><polyline points="134,62 124,90 124,110" fill="none" stroke="${accent}" stroke-width="5" stroke-linecap="round"/><circle cx="124" cy="112" r="6" fill="${accent}"/>`,
+        squat: `<circle cx="110" cy="34" r="9" fill="${body}"/><line x1="76" y1="48" x2="144" y2="48" stroke="${accent}" stroke-width="5" stroke-linecap="round"/><polyline points="110,45 96,82 122,92 108,120" fill="none" stroke="${stroke}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+        lunge: `<circle cx="112" cy="28" r="9" fill="${body}"/><line x1="112" y1="38" x2="110" y2="76" stroke="${body}" stroke-width="7" stroke-linecap="round"/><polyline points="110,76 80,88 80,120" fill="none" stroke="${stroke}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="110,76 142,102 162,92" fill="none" stroke="${accent}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="155" y="94" width="24" height="28" rx="4" fill="#243047"/>`,
+        hinge: `<circle cx="150" cy="54" r="9" fill="${body}"/><line x1="92" y1="74" x2="140" y2="58" stroke="${stroke}" stroke-width="8" stroke-linecap="round"/><polyline points="92,74 96,120" fill="none" stroke="${body}" stroke-width="7" stroke-linecap="round"/><line x1="132" y1="64" x2="128" y2="104" stroke="${accent}" stroke-width="5" stroke-linecap="round"/><circle cx="128" cy="108" r="6" fill="${accent}"/>`,
+        plank: `<circle cx="164" cy="76" r="8" fill="${body}"/><line x1="56" y1="96" x2="154" y2="78" stroke="${stroke}" stroke-width="8" stroke-linecap="round"/><polyline points="148,80 152,104 168,104" fill="none" stroke="${accent}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><line x1="40" y1="108" x2="180" y2="108" stroke="#243047" stroke-width="4" stroke-linecap="round"/>`,
+        curl: `<circle cx="110" cy="28" r="9" fill="${body}"/><line x1="110" y1="40" x2="110" y2="114" stroke="${body}" stroke-width="7" stroke-linecap="round"/><polyline points="110,48 124,78 142,58" fill="none" stroke="${stroke}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="145" cy="54" r="6" fill="${accent}"/>`,
+        triceps: `<circle cx="104" cy="28" r="9" fill="${body}"/><line x1="104" y1="40" x2="104" y2="114" stroke="${body}" stroke-width="7" stroke-linecap="round"/><polyline points="104,48 118,76 128,104" fill="none" stroke="${stroke}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><line x1="145" y1="20" x2="128" y2="104" stroke="${accent}" stroke-width="3" stroke-dasharray="4 3"/>`,
+        leg_press: `<polyline points="50,76 74,104 114,104" fill="none" stroke="#243047" stroke-width="7" stroke-linecap="round"/><circle cx="62" cy="64" r="8" fill="${body}"/><polyline points="82,98 116,74 148,54" fill="none" stroke="${stroke}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><line x1="154" y1="36" x2="154" y2="74" stroke="${accent}" stroke-width="8" stroke-linecap="round"/>`,
+        leg_curl: `<rect x="44" y="84" width="128" height="10" rx="4" fill="#243047"/><circle cx="158" cy="70" r="8" fill="${body}"/><line x1="88" y1="78" x2="148" y2="76" stroke="${body}" stroke-width="7" stroke-linecap="round"/><polyline points="88,78 68,46" fill="none" stroke="${stroke}" stroke-width="7" stroke-linecap="round"/><circle cx="65" cy="44" r="6" fill="${accent}"/>`,
+        calf: `<rect x="86" y="108" width="48" height="12" rx="4" fill="#243047"/><circle cx="110" cy="28" r="9" fill="${body}"/><line x1="110" y1="38" x2="110" y2="78" stroke="${body}" stroke-width="7" stroke-linecap="round"/><polyline points="110,78 110,104 124,108" fill="none" stroke="${stroke}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
+        pallof: `<line x1="42" y1="22" x2="42" y2="118" stroke="#243047" stroke-width="6" stroke-linecap="round"/><circle cx="122" cy="30" r="9" fill="${body}"/><line x1="122" y1="42" x2="122" y2="116" stroke="${body}" stroke-width="7" stroke-linecap="round"/><line x1="42" y1="64" x2="154" y2="64" stroke="${accent}" stroke-width="4" stroke-dasharray="4 3"/><line x1="122" y1="54" x2="154" y2="64" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>`,
+        cardio: `<path d="M35 88 Q75 38 110 74 T185 52" fill="none" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="74" r="6" fill="${accent}"/><text x="110" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="${body}" font-family="sans-serif">ZONA 2 • 65–75% FCmáx</text>`
+      };
+      return `<svg viewBox="0 0 220 132" width="220" height="132" aria-hidden="true">${shapes[pose] || shapes.cardio}</svg>`;
+    }
 
     const STORAGE_KEY = "meu_treino_v2";
 
-    // Primeira avaliação física registrada (18/11/2026)
+    // Avaliações físicas registradas (18/11/2026 e 30/12/2026)
     const DEFAULT_EVALUATIONS = [
       {
         id: "eval_1",
         label: "Avaliação #1",
         date: "2026-11-18",
         validUntil: "2027-02-18",
-        protocol: "Jackson, Pollock & Ward (7 dobras) e Siri",
+        protocol: "Jackson, Pollock & Ward (7 dobras) e Siri • Prof. Joathan Vasconcelos",
         weight: 92.3,
         fatPct: 22.6,
         leanPct: 77.4,
@@ -958,6 +1185,40 @@
           thigh: 17.0,
           calf: 0.0
         }
+      },
+      {
+        id: "eval_2",
+        label: "Avaliação #2",
+        date: "2026-12-30",
+        validUntil: "2027-03-30",
+        protocol: "Jackson, Pollock & Ward (1978 e 1980) - 7 dobras • Prof. Joathan Vasconcelos",
+        weight: 90.9,
+        fatPct: 19.3,
+        leanPct: 80.7,
+        imc: 29.4,
+        iac: 26,
+        rcq: 0.91,
+        perimeters: {
+          armRelaxedL: 33.5, armRelaxedR: 34.5,
+          armFlexedL: 36.0, armFlexedR: 37.0,
+          forearmL: 29.5, forearmR: 30.5,
+          thighL: 61.5, thighR: 63.0,
+          calfL: 42.0, calfR: 42.0,
+          chestRelaxed: 107.0, chestInspired: 108.5,
+          waist: 96.0, abdomen: 101.5, hip: 105.0,
+          neck: 39.0, shoulder: 121.0
+        },
+        skinfolds: {
+          subscapular: 25.0,
+          triceps: 11.0,
+          biceps: 0.0,
+          chest: 13.0,
+          midaxillary: 17.0,
+          suprailiac: 22.0,
+          abdominal: 26.0,
+          thigh: 17.0,
+          calf: 0.0
+        }
       }
     ];
 
@@ -974,6 +1235,7 @@
         prs: {},
         history: [],
         habits: {},
+        evalSeedVersion: 2,
         goals: { fat: 16.0, waist: 90.0, weight: 86.0 },
         evaluations: cloneDefaultEvaluations()
       };
@@ -1048,7 +1310,14 @@
       const parsedEvals = Array.isArray(raw.evaluations)
         ? raw.evaluations.map((ev, i) => normalizeEvaluation(ev, i)).filter(Boolean)
         : [];
-      const evaluations = parsedEvals.length ? parsedEvals : cloneDefaultEvaluations();
+      let evaluations = parsedEvals.length ? parsedEvals : cloneDefaultEvaluations();
+      // Migra usuários que já tinham apenas a Avaliação #1 no localStorage
+      if (raw.evalSeedVersion !== 2) {
+        cloneDefaultEvaluations().forEach(defEv => {
+          const exists = evaluations.some(ev => ev.id === defEv.id || ev.date === defEv.date);
+          if (!exists) evaluations.push(defEv);
+        });
+      }
       return {
         activeWorkout,
         swapped: isPlainObject(raw.swapped) ? raw.swapped : {},
@@ -1057,6 +1326,7 @@
         prs: isPlainObject(raw.prs) ? raw.prs : {},
         history,
         habits: isPlainObject(raw.habits) ? raw.habits : {},
+        evalSeedVersion: 2,
         evaluations,
         goals: {
           fat: Number.isFinite(Number(goalsRaw.fat)) ? Number(goalsRaw.fat) : def.goals.fat,
@@ -1365,8 +1635,23 @@
 
     function renderWorkout() {
       const w = WORKOUTS[state.activeWorkout];
+      const tips = WORKOUT_TIPS[state.activeWorkout] || [];
       const container = document.getElementById("workoutContainer");
-      let html = `<div style="margin-bottom:12px;"><h2 style="margin:0;font-size:1.15rem;">${escapeHtml(w.name)}</h2><div class="ex-meta">${escapeHtml(w.subtitle)}</div></div>`;
+      let html = `
+        <div style="margin-bottom:10px;">
+          <h2 style="margin:0;font-size:1.15rem;">${escapeHtml(w.name)}</h2>
+          <div class="ex-meta">${escapeHtml(w.subtitle)}</div>
+        </div>
+        <details class="workout-tips-box">
+          <summary>
+            <span>💡 Dicas do Treino do Dia (${tips.length})</span>
+            <span class="ex-meta">Toque para ver ▾</span>
+          </summary>
+          <div class="workout-tips-body">
+            ${tips.map(t => `<p>• ${escapeHtml(t)}</p>`).join("")}
+          </div>
+        </details>
+      `;
 
       w.exercises.forEach(ex => {
         const variantKey = getVariantKey(ex);
@@ -1394,11 +1679,15 @@
                 </h3>
                 <div class="ex-meta">Alvo: ${escapeHtml(ex.sets)} × ${escapeHtml(ex.reps)}${ex.type === 'time' ? 's' : ex.type === 'cardio' ? ' min' : ''} • Descanso: ${ex.rest}s${metaExtra}</div>
               </div>
-              <div class="ex-menu-wrap">
-                <button class="menu-btn" aria-label="Opções de ${escapeHtml(displayName)}" onclick="toggleMenu('${ex.id}', event)">•••</button>
-                <div class="ex-dropdown" id="menu-${ex.id}">
-                  <button onclick="swapExercise('${ex.id}')">🔄 Trocar (${escapeHtml(altName)})</button>
-                  <a href="${ex.video}" target="_blank" rel="noopener" onclick="closeAllDropdowns()">▶️ Ver vídeo de execução</a>
+              <div class="card-actions">
+                <button class="guide-btn" onclick="openExerciseGuide('${ex.id}')" title="Ver esquema e vídeo de execução">🎬 Como fazer</button>
+                <div class="ex-menu-wrap">
+                  <button class="menu-btn" aria-label="Opções de ${escapeHtml(displayName)}" onclick="toggleMenu('${ex.id}', event)">•••</button>
+                  <div class="ex-dropdown" id="menu-${ex.id}">
+                    <button onclick="swapExercise('${ex.id}')">🔄 Trocar (${escapeHtml(altName)})</button>
+                    <button onclick="openExerciseGuide('${ex.id}'); closeAllDropdowns();">📘 Esquema e dicas</button>
+                    <a href="${ex.video}" target="_blank" rel="noopener" onclick="closeAllDropdowns()">▶️ Vídeo no YouTube</a>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1712,9 +2001,140 @@
       `).join("");
     }
 
+    let activeChartMetric = "weight";
+
+    function renderEvolutionChart(evals = getSortedEvaluations()) {
+      const card = document.getElementById("evolutionChartCard");
+      const metrics = {
+        weight: { label: "Peso", unit: " kg", val: ev => ev.weight, goal: state.goals.weight, lowerIsBetter: true, dec: 1 },
+        fat: { label: "Gordura", unit: "%", val: ev => ev.fatPct, goal: state.goals.fat, lowerIsBetter: true, dec: 1 },
+        waist: { label: "Cintura", unit: " cm", val: ev => ev.perimeters?.waist, goal: state.goals.waist, lowerIsBetter: true, dec: 1 },
+        lean: { label: "M. Magra", unit: "%", val: ev => ev.leanPct, goal: Math.round((100 - state.goals.fat) * 10) / 10, lowerIsBetter: false, dec: 1 }
+      };
+      const cfg = metrics[activeChartMetric] || metrics.weight;
+      const pts = evals.map(ev => ({ date: ev.date, label: ev.label, y: cfg.val(ev) }))
+        .filter(p => p.y !== null && p.y !== undefined && Number.isFinite(p.y));
+
+      const tabsHtml = `
+        <div class="chart-tabs">
+          ${Object.entries(metrics).map(([k, m]) => `
+            <button class="chart-tab ${activeChartMetric === k ? 'active' : ''}" onclick="setChartMetric('${k}')">${m.label}</button>
+          `).join("")}
+        </div>
+      `;
+
+      if (!pts.length) {
+        card.innerHTML = `<h3 class="ex-title">Gráfico: Evolução & Metas</h3>${tabsHtml}<div class="ex-meta">Sem medidas para esta métrica.</div>`;
+        return;
+      }
+
+      const W = 360, H = 175, padL = 38, padR = 26, padT = 22, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const allVals = [...pts.map(p => p.y), cfg.goal];
+      let minV = Math.min(...allVals);
+      let maxV = Math.max(...allVals);
+      const span = Math.max(1.5, maxV - minV);
+      minV -= span * 0.18;
+      maxV += span * 0.18;
+
+      const yPx = v => padT + ((maxV - v) / (maxV - minV)) * plotH;
+      // Reserva espaço à direita (25% do gráfico) para mostrar projeção até a meta 30/03
+      const actualSpanW = pts.length === 1 ? plotW * 0.45 : plotW * 0.72;
+      const xPx = i => pts.length === 1 ? padL + actualSpanW * 0.5 : padL + (i / (pts.length - 1)) * actualSpanW;
+
+      const coords = pts.map((p, i) => ({ ...p, x: xPx(i), py: yPx(p.y) }));
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.py.toFixed(1)}`).join(" ");
+      const areaPath = coords.length > 1
+        ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+        : "";
+
+      const goalY = yPx(cfg.goal);
+      const goalXEnd = padL + plotW;
+      const lastPt = coords[coords.length - 1];
+      const firstPt = coords[0];
+      const deltaTotal = lastPt.y - firstPt.y;
+      const remaining = cfg.lowerIsBetter ? Math.max(0, lastPt.y - cfg.goal) : Math.max(0, cfg.goal - lastPt.y);
+
+      card.innerHTML = `
+        <div class="card-header" style="margin-bottom:2px;">
+          <div>
+            <h3 class="ex-title">Gráfico: Evolução & Meta</h3>
+            <div class="ex-meta">Linha contínua = avaliações • Tracejada = meta até 30/03/2027</div>
+          </div>
+        </div>
+        ${tabsHtml}
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block; overflow:visible;">
+          <defs>
+            <linearGradient id="evoGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#14B8A6" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#243047" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${goalXEnd}" y2="${padT + plotH}" stroke="#243047" stroke-width="1"/>
+
+          <!-- Linha da meta -->
+          <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${goalXEnd}" y2="${goalY.toFixed(1)}" stroke="#10B981" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="${goalXEnd}" y="${(goalY - 5).toFixed(1)}" text-anchor="end" fill="#10B981" font-size="10" font-weight="700" font-family="sans-serif">Meta ${fmtBR(cfg.goal, cfg.dec)}${cfg.unit}</text>
+
+          <!-- Projeção até a meta -->
+          <line x1="${lastPt.x.toFixed(1)}" y1="${lastPt.py.toFixed(1)}" x2="${goalXEnd}" y2="${goalY.toFixed(1)}" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3 4" opacity="0.6"/>
+          <circle cx="${goalXEnd}" cy="${goalY.toFixed(1)}" r="3.5" fill="#10B981"/>
+          <text x="${goalXEnd}" y="${padT + plotH + 16}" text-anchor="end" fill="#10B981" font-size="10" font-weight="700" font-family="sans-serif">30/03</text>
+
+          ${areaPath ? `<path d="${areaPath}" fill="url(#evoGrad)"/>` : ""}
+          ${coords.length > 1 ? `<path d="${linePath}" fill="none" stroke="#14B8A6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+
+          ${coords.map(c => `
+            <circle cx="${c.x.toFixed(1)}" cy="${c.py.toFixed(1)}" r="4.5" fill="#070A0F" stroke="#14B8A6" stroke-width="2.5"/>
+            <text x="${c.x.toFixed(1)}" y="${(c.py - 9).toFixed(1)}" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="800" font-family="sans-serif">${fmtBR(c.y, cfg.dec)}</text>
+            <text x="${c.x.toFixed(1)}" y="${padT + plotH + 16}" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="sans-serif">${formatDateBR(c.date).slice(0, 5)}</text>
+          `).join("")}
+
+          <text x="${padL - 5}" y="${padT + 4}" text-anchor="end" fill="#64748B" font-size="9" font-family="sans-serif">${fmtBR(maxV, 0)}</text>
+          <text x="${padL - 5}" y="${padT + plotH}" text-anchor="end" fill="#64748B" font-size="9" font-family="sans-serif">${fmtBR(minV, 0)}</text>
+        </svg>
+        <div class="chart-summary">
+          <span>Variação: <strong style="color:var(--text);">${deltaTotal > 0 ? '+' : ''}${fmtBR(deltaTotal, cfg.dec)}${cfg.unit}</strong></span>
+          <span style="color:var(--accent); font-weight:700;">${remaining <= 0 ? '🎉 Meta atingida!' : `Faltam ${fmtBR(remaining, cfg.dec)}${cfg.unit} para a meta`}</span>
+        </div>
+      `;
+    }
+
+    window.setChartMetric = (metric) => {
+      activeChartMetric = metric;
+      renderEvolutionChart();
+    };
+
+    const guideModal = document.getElementById("exerciseGuideModal");
+    window.openExerciseGuide = (exId) => {
+      let foundEx = null;
+      for (const w of Object.values(WORKOUTS)) {
+        const match = w.exercises.find(e => e.id === exId);
+        if (match) { foundEx = match; break; }
+      }
+      if (!foundEx) return;
+      const guide = EXERCISE_GUIDES[exId] || { muscles: "", pose: "cardio", cues: [], mistake: "" };
+      const activeName = getExDisplayName(foundEx);
+      const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent("execucao " + activeName)}`;
+
+      document.getElementById("guideTitle").textContent = activeName;
+      document.getElementById("guideMuscles").textContent = guide.muscles;
+      document.getElementById("guideSvgBox").innerHTML = renderExerciseSvg(guide.pose);
+      document.getElementById("guideCues").innerHTML = guide.cues.map(c => `<li>${escapeHtml(c)}</li>`).join("");
+      document.getElementById("guideMistake").textContent = guide.mistake;
+      document.getElementById("guideVideoLink").href = searchUrl;
+      guideModal.classList.add("open");
+    };
+    document.getElementById("closeGuide").onclick = () => guideModal.classList.remove("open");
+    document.getElementById("closeGuideTop").onclick = () => guideModal.classList.remove("open");
+    guideModal.onclick = (e) => { if (e.target === guideModal) guideModal.classList.remove("open"); };
+
     function renderEvolution() {
       const evals = getSortedEvaluations();
       renderKPIs(evals);
+      renderEvolutionChart(evals);
       renderGoals(evals);
       renderComparisonCard(evals);
       renderAsymmetryCard(evals);
@@ -1910,6 +2330,7 @@
         if (Number.isFinite(waist)) state.goals.waist = waist;
         if (Number.isFinite(weight)) state.goals.weight = weight;
         saveState();
+        renderEvolutionChart();
         renderGoals();
       };
     });
@@ -1932,27 +2353,6 @@
       }
       document.getElementById("heatmap").innerHTML = html;
     }
-
-    // Hábitos (data local)
-    function renderHabits() {
-      const today = getLocalDateKey();
-      if (!Array.isArray(state.habits[today]) || state.habits[today].length !== HABITS.length) {
-        state.habits[today] = HABITS.map((_, i) => Boolean(state.habits[today]?.[i]));
-      }
-      document.getElementById("habitsList").innerHTML = HABITS.map((h, i) => `
-        <label class="habit-item">
-          <input type="checkbox" ${state.habits[today][i] ? 'checked' : ''} onchange="toggleHabit(${i})" />
-          <span>${escapeHtml(h)}</span>
-        </label>
-      `).join("");
-    }
-
-    window.toggleHabit = (i) => {
-      const today = getLocalDateKey();
-      if (!Array.isArray(state.habits[today])) state.habits[today] = HABITS.map(() => false);
-      state.habits[today][i] = !state.habits[today][i];
-      saveState();
-    };
 
     // Histórico
     function renderHistory() {
@@ -2112,7 +2512,6 @@
           renderWorkout();
           renderEvolution();
           renderHeatmap();
-          renderHabits();
           renderHistory();
           showToast("Backup importado com sucesso!", "success");
         } catch {
@@ -2138,7 +2537,6 @@
     renderWorkout();
     renderEvolution();
     renderHeatmap();
-    renderHabits();
     renderHistory();
   </script>
 </body>
