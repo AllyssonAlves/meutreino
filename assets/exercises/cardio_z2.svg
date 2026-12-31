@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640">
+  <rect width="640" height="640" fill="#F8FAFC"/>
+  <ellipse cx="320" cy="555" rx="220" ry="16" fill="#E2E8F0"/>
+  <!-- Inclined Treadmill -->
+  <g stroke="#1E293B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Console Mast & Screen -->
+    <path d="M465 445 L495 190 L440 165" fill="none" stroke="#64748B" stroke-width="18"/>
+    <rect x="415" y="135" width="90" height="44" rx="8" transform="rotate(-14 460 157)" fill="#334155"/>
+    <rect x="428" y="145" width="58" height="22" rx="4" transform="rotate(-14 457 156)" fill="#14B8A6"/>
+    <!-- Support feet -->
+    <rect x="120" y="510" width="38" height="36" rx="5" fill="#64748B"/>
+    <rect x="455" y="455" width="44" height="90" rx="6" fill="#64748B"/>
+    <!-- Inclined Deck -->
+    <path d="M110 495 L490 415 L498 446 L118 525 Z" fill="#475569"/>
+    <path d="M120 492 L485 416" stroke="#1E293B" stroke-width="6"/>
+  </g>
+  <!-- Athlete Walking Briskly Uphill -->
+  <g stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Back leg -->
+    <path d="M295 340 L252 408 L215 466" fill="none" stroke="#E0AC69" stroke-width="28"/>
+    <path d="M196 462 L238 456 L246 474 L194 480 Z" fill="#475569"/>
+    <!-- Front leg + Quad/Calf Highlight -->
+    <path d="M318 338 L358 390 L370 442" fill="none" stroke="#F1C27D" stroke-width="30"/>
+    <path d="M324 348 C345 362 358 378 362 396 L340 400 C332 384 322 368 316 355 Z" fill="#EA580C" opacity="0.78" stroke="none"/>
+    <path d="M358 438 L402 430 L408 448 L354 456 Z" fill="#475569"/>
+    <!-- Shorts -->
+    <path d="M268 292 L348 292 L355 362 L310 364 L302 335 L292 364 L258 360 Z" fill="#334155"/>
+    <!-- Back arm -->
+    <path d="M326 196 L362 238 L385 224" fill="none" stroke="#E0AC69" stroke-width="20"/>
+    <!-- Torso in Teal Tank Top -->
+    <path d="M276 176 L348 182 L344 296 L272 294 Z" fill="#14B8A6"/>
+    <!-- Front arm swinging -->
+    <path d="M290 196 L262 248 L294 268" fill="none" stroke="#F1C27D" stroke-width="22"/>
+    <!-- Head -->
+    <circle cx="322" cy="134" r="27" fill="#F1C27D"/>
+    <path d="M296 126 C298 100 346 100 348 126 C338 114 308 114 296 126 Z" fill="#3B2F2F"/>
+  </g>
+  <!-- Forward Teal Motion Arrows -->
+  <path d="M180 215 L235 204" fill="none" stroke="#14B8A6" stroke-width="6" stroke-linecap="round"/>
+  <polygon points="252,200 228,192 233,217" fill="#14B8A6"/>
+  <path d="M165 250 L220 239" fill="none" stroke="#14B8A6" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+  <polygon points="237,235 213,227 218,252" fill="#14B8A6" opacity="0.7"/>
+</svg>

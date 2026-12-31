@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640">
+  <rect width="640" height="640" fill="#F8FAFC"/>
+  <ellipse cx="320" cy="560" rx="210" ry="16" fill="#E2E8F0"/>
+  <!-- Cable Tower on Left -->
+  <g stroke="#1E293B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="75" y="75" width="70" height="475" rx="6" fill="#94A3B8"/>
+    <rect x="92" y="135" width="36" height="360" fill="#475569"/>
+    <rect x="55" y="542" width="110" height="16" rx="5" fill="#64748B"/>
+    <circle cx="145" cy="245" r="14" fill="#64748B"/>
+    <!-- Cable to hands -->
+    <line x1="158" y1="245" x2="462" y2="245" stroke="#475569" stroke-width="3.5"/>
+  </g>
+  <!-- Athlete Standing Sideways -->
+  <g stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Legs -->
+    <path d="M352 365 L335 535" fill="none" stroke="#F1C27D" stroke-width="32"/>
+    <path d="M402 365 L422 535" fill="none" stroke="#F1C27D" stroke-width="32"/>
+    <!-- Shoes -->
+    <path d="M312 532 L356 532 L362 552 L308 552 Z" fill="#475569"/>
+    <path d="M404 532 L452 532 L458 552 L400 552 Z" fill="#475569"/>
+    <!-- Shorts -->
+    <path d="M336 320 L420 320 L430 402 L386 402 L378 365 L370 402 L326 402 Z" fill="#334155"/>
+    <!-- Torso in Teal Tank Top -->
+    <path d="M334 195 L422 195 L418 324 L338 324 Z" fill="#14B8A6"/>
+    <!-- Highlighted Core / Obliques -->
+    <path d="M348 258 L398 258 L395 316 L351 316 Z" fill="#EA580C" opacity="0.78" stroke="none"/>
+    <line x1="373" y1="262" x2="373" y2="312" stroke="#FFF7ED" stroke-width="2" opacity="0.7"/>
+    <line x1="354" y1="278" x2="392" y2="278" stroke="#FFF7ED" stroke-width="1.8" opacity="0.65"/>
+    <line x1="354" y1="296" x2="392" y2="296" stroke="#FFF7ED" stroke-width="1.8" opacity="0.65"/>
+    <!-- Head -->
+    <circle cx="378" cy="148" r="28" fill="#F1C27D"/>
+    <path d="M352 140 C354 114 402 114 405 140 C395 128 364 128 352 140 Z" fill="#3B2F2F"/>
+    <!-- Extended Arms Holding Cable Handle -->
+    <path d="M405 215 L475 245" fill="none" stroke="#E0AC69" stroke-width="22"/>
+    <path d="M352 215 L470 245" fill="none" stroke="#F1C27D" stroke-width="24"/>
+    <!-- D-Handle & Hands -->
+    <path d="M460 226 L478 245 L460 264 Z" fill="none" stroke="#334155" stroke-width="5"/>
+    <circle cx="474" cy="245" r="14" fill="#F1C27D"/>
+  </g>
+  <!-- Forward & Return Motion Arrows -->
+  <path d="M415 288 L522 288" fill="none" stroke="#14B8A6" stroke-width="7" stroke-linecap="round"/>
+  <polygon points="540,288 516,274 516,302" fill="#14B8A6"/>
+  <path d="M510 202 L430 202" fill="none" stroke="#14B8A6" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
+  <polygon points="414,202 436,190 436,214" fill="#14B8A6" opacity="0.75"/>
+</svg>

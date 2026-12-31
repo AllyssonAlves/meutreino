@@ -535,14 +535,117 @@
       white-space: nowrap;
     }
     .guide-svg-box {
-      background: var(--bg);
+      background: #F8FAFC;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
+      padding: 8px;
       margin: 10px 0 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
+    }
+    .guide-svg-box img {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+    }
+    .ex-head-main {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      flex: 1;
+      min-width: 0;
+    }
+    .ex-thumb {
+      width: 66px;
+      height: 66px;
+      flex: 0 0 66px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0;
+    }
+    .ex-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ex-tech-note {
+      font-size: 0.77rem;
+      color: #CBD5E1;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+    .workout-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .wg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .wg-item {
+      background: #F8FAFC;
+      color: #0F172A;
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid #CBD5E1;
+    }
+    .wg-item img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+    .wg-title { font-size: 0.78rem; font-weight: 800; margin-top: 4px; color: #0F172A; }
+    .wg-sub { font-size: 0.68rem; color: #475569; margin-top: 2px; }
+    .insights-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .insight-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.77rem;
+    }
+    .insight-box strong { display: block; color: var(--text); margin-bottom: 3px; font-size: 0.8rem; }
+    .insight-box span { color: var(--muted); line-height: 1.35; display: block; }
+    .sched-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .sched-row:last-child { border-bottom: none; }
+    .sched-row.today { background: var(--accent-glow); border: 1px solid rgba(20, 184, 166, 0.45); }
+    .kpi-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
     }
     .guide-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.85rem; }
     .guide-list li { margin-bottom: 5px; }
@@ -699,7 +802,11 @@
 
       <div class="card" id="evalComparisonCard"></div>
 
+      <div class="card" id="evalInsightsCard"></div>
+
       <div class="card" id="asymmetryCard"></div>
+
+      <div class="card" id="weeklyScheduleCard"></div>
 
       <div class="card">
         <div class="card-header">
@@ -778,6 +885,22 @@
       <div class="plate-warn" id="guideMistake" style="margin-top:10px;"></div>
       <a class="btn-primary" id="guideVideoLink" target="_blank" rel="noopener" style="display:block; text-align:center; text-decoration:none; margin-top:12px;">▶️ Assistir vídeo de execução (YouTube)</a>
       <button class="btn-secondary" id="closeGuide" style="width:100%; margin-top:8px;">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Modal Guia Visual 2x2 do Treino do Dia -->
+  <div class="modal-backdrop" id="workoutGuideModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wgModalTitle" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <h3 id="wgModalTitle" style="margin:0;">Guia Visual do Treino</h3>
+          <div class="ex-meta" id="wgModalSub"></div>
+        </div>
+        <button class="btn-sm" id="closeWgTop">✕</button>
+      </div>
+      <div class="wg-grid" id="wgGrid"></div>
+      <div id="wgTechTable" style="margin-top:12px;"></div>
+      <button class="btn-primary" id="closeWg" style="margin-top:12px;">Fechar</button>
     </div>
   </div>
 
@@ -1123,6 +1246,36 @@
         mistake: "Evite transformar em treino intenso demais (Zona 4/5) que prejudique a recuperação."
       }
     };
+
+    const EXERCISE_IMAGES = {
+      supino_reto: "assets/exercises/supino_reto.jpg",
+      puxada_alta: "assets/exercises/puxada_alta.jpg",
+      elev_lateral: "assets/exercises/elev_lateral.jpg",
+      remada_uni: "assets/exercises/remada_uni.jpg",
+      agachamento: "assets/exercises/agachamento.jpg",
+      bulgaro: "assets/exercises/bulgaro.jpg",
+      stiff: "assets/exercises/stiff.jpg",
+      prancha: "assets/exercises/prancha.jpg",
+      supino_inc: "assets/exercises/supino_inc.jpg",
+      remada_baixa: "assets/exercises/remada_baixa.jpg",
+      rosca_uni: "assets/exercises/rosca_uni.jpg",
+      triceps_uni: "assets/exercises/triceps_uni.jpg",
+      leg_press: "assets/exercises/leg_press.jpg",
+      mesa_flexora: "assets/exercises/mesa_flexora.svg",
+      panturrilha: "assets/exercises/panturrilha.jpg",
+      pallof: "assets/exercises/pallof.svg",
+      cardio_z2: "assets/exercises/cardio_z2.svg"
+    };
+
+    const WEEKLY_SCHEDULE = [
+      { dayIdx: 1, day: "Segunda", focus: "Treino A — Superior (Força e Postura)", cardio: "20–25 min Zona 2", workoutKey: "A" },
+      { dayIdx: 2, day: "Terça", focus: "Treino B — Inferior + Core (Assimetria Coxa)", cardio: "—", workoutKey: "B" },
+      { dayIdx: 3, day: "Quarta", focus: "Cardio + Recuperação Ativa", cardio: "40–45 min Zona 2", workoutKey: "CARDIO" },
+      { dayIdx: 4, day: "Quinta", focus: "Treino C — Superior + Braços Unilaterais", cardio: "20–25 min Zona 2", workoutKey: "C" },
+      { dayIdx: 5, day: "Sexta", focus: "Treino D — Inferior + Core Anti-Rotação", cardio: "—", workoutKey: "D" },
+      { dayIdx: 6, day: "Sábado", focus: "Cardio Opcional / Atividade Livre", cardio: "30–40 min livre", workoutKey: "CARDIO" },
+      { dayIdx: 0, day: "Domingo", focus: "Descanso Total", cardio: "Sono e hidratação", workoutKey: null }
+    ];
 
     function renderExerciseSvg(pose) {
       const stroke = "#14B8A6";
@@ -1638,9 +1791,12 @@
       const tips = WORKOUT_TIPS[state.activeWorkout] || [];
       const container = document.getElementById("workoutContainer");
       let html = `
-        <div style="margin-bottom:10px;">
-          <h2 style="margin:0;font-size:1.15rem;">${escapeHtml(w.name)}</h2>
-          <div class="ex-meta">${escapeHtml(w.subtitle)}</div>
+        <div class="workout-top-row">
+          <div>
+            <h2 style="margin:0;font-size:1.15rem;">${escapeHtml(w.name)}</h2>
+            <div class="ex-meta">${escapeHtml(w.subtitle)}</div>
+          </div>
+          <button class="guide-btn" onclick="openWorkoutGuide('${state.activeWorkout}')" title="Ver painel visual completo do treino">🖼️ Guia Visual</button>
         </div>
         <details class="workout-tips-box">
           <summary>
@@ -1660,6 +1816,9 @@
         const displayName = getExDisplayName(ex);
         const altName = state.swapped[ex.id] ? ex.name : ex.backup;
         const cols = getColumnsMeta(ex);
+        const guide = EXERCISE_GUIDES[ex.id];
+        const techNote = guide?.cues?.[0] || "";
+        const imgSrc = EXERCISE_IMAGES[ex.id] || "";
 
         const committedPR = parseFloat(state.prs[variantKey]) || 0;
         const maxDone = ex.type === "strength"
@@ -1671,22 +1830,25 @@
         html += `
           <div class="card">
             <div class="card-header">
-              <div>
-                <h3 class="ex-title">
-                  ${escapeHtml(displayName)}
-                  ${ex.unilateral ? '<span class="badge badge-esq">ESQ primeiro</span>' : ''}
-                  ${isNewPR ? `<span class="badge badge-pr">🏆 Novo PR ${maxDone}kg</span>` : ''}
-                </h3>
-                <div class="ex-meta">Alvo: ${escapeHtml(ex.sets)} × ${escapeHtml(ex.reps)}${ex.type === 'time' ? 's' : ex.type === 'cardio' ? ' min' : ''} • Descanso: ${ex.rest}s${metaExtra}</div>
+              <div class="ex-head-main">
+                ${imgSrc ? `<button class="ex-thumb" onclick="openExerciseGuide('${ex.id}')" title="Ampliar guia de ${escapeHtml(displayName)}"><img src="${imgSrc}" alt="${escapeHtml(displayName)}" loading="lazy" /></button>` : ""}
+                <div style="min-width:0;">
+                  <h3 class="ex-title">
+                    ${escapeHtml(displayName)}
+                    ${ex.unilateral ? '<span class="badge badge-esq">ESQ primeiro</span>' : ''}
+                    ${isNewPR ? `<span class="badge badge-pr">🏆 Novo PR ${maxDone}kg</span>` : ''}
+                  </h3>
+                  <div class="ex-meta">Alvo: ${escapeHtml(ex.sets)} × ${escapeHtml(ex.reps)}${ex.type === 'time' ? 's' : ex.type === 'cardio' ? ' min' : ''} • Descanso: ${ex.rest}s${metaExtra}</div>
+                  ${techNote ? `<div class="ex-tech-note">${escapeHtml(techNote)}</div>` : ""}
+                </div>
               </div>
               <div class="card-actions">
-                <button class="guide-btn" onclick="openExerciseGuide('${ex.id}')" title="Ver esquema e vídeo de execução">🎬 Como fazer</button>
                 <div class="ex-menu-wrap">
                   <button class="menu-btn" aria-label="Opções de ${escapeHtml(displayName)}" onclick="toggleMenu('${ex.id}', event)">•••</button>
                   <div class="ex-dropdown" id="menu-${ex.id}">
+                    <button onclick="openExerciseGuide('${ex.id}'); closeAllDropdowns();">🎬 Como fazer / Vídeo</button>
                     <button onclick="swapExercise('${ex.id}')">🔄 Trocar (${escapeHtml(altName)})</button>
-                    <button onclick="openExerciseGuide('${ex.id}'); closeAllDropdowns();">📘 Esquema e dicas</button>
-                    <a href="${ex.video}" target="_blank" rel="noopener" onclick="closeAllDropdowns()">▶️ Vídeo no YouTube</a>
+                    <a href="${ex.video}" target="_blank" rel="noopener" onclick="closeAllDropdowns()">▶️ Abrir YouTube direto</a>
                   </div>
                 </div>
               </div>
@@ -1810,18 +1972,18 @@
       grid.innerHTML = `
         <div class="kpi">
           <div class="kpi-label">Peso</div>
-          <div class="kpi-val tabular">${fmtBR(latest.weight)} kg</div>
-          <div class="kpi-diff tabular" style="color:${wDiff.color};">${wDiff.text}</div>
+          <div class="kpi-val tabular">${prev ? `${fmtBR(prev.weight)} → ` : ""}${fmtBR(latest.weight)} kg</div>
+          <div class="kpi-pill tabular" style="background:var(--green-bg); color:${wDiff.color};">${wDiff.text}</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Gordura</div>
-          <div class="kpi-val tabular">${fmtBR(latest.fatPct)}%</div>
-          <div class="kpi-diff tabular" style="color:${fDiff.color};">${fDiff.text}</div>
+          <div class="kpi-val tabular">${prev ? `${fmtBR(prev.fatPct)} → ` : ""}${fmtBR(latest.fatPct)}%</div>
+          <div class="kpi-pill tabular" style="background:var(--green-bg); color:${fDiff.color};">${fDiff.text}</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Massa Magra</div>
-          <div class="kpi-val tabular">${fmtBR(latest.leanPct)}%</div>
-          <div class="kpi-diff tabular" style="color:${lDiff.color};">${lDiff.text}</div>
+          <div class="kpi-val tabular">${prev ? `${fmtBR(prev.leanPct)} → ` : ""}${fmtBR(latest.leanPct)}%</div>
+          <div class="kpi-pill tabular" style="background:var(--green-bg); color:${lDiff.color};">${lDiff.text}</div>
         </div>
       `;
     }
@@ -1912,24 +2074,33 @@
 
       const first = evals[0];
       const latest = evals[evals.length - 1];
+      const avgThigh = (ev) => {
+        const l = ev.perimeters?.thighL;
+        const r = ev.perimeters?.thighR;
+        if (l !== null && l !== undefined && r !== null && r !== undefined) return (l + r) / 2;
+        return l ?? r ?? null;
+      };
       const metrics = [
-        { label: "Dobra Abdominal", v1: first.skinfolds?.abdominal, v2: latest.skinfolds?.abdominal, unit: "mm" },
-        { label: "Supra Ilíaca", v1: first.skinfolds?.suprailiac, v2: latest.skinfolds?.suprailiac, unit: "mm" },
-        { label: "Axilar Média", v1: first.skinfolds?.midaxillary, v2: latest.skinfolds?.midaxillary, unit: "mm" },
-        { label: "Quadril", v1: first.perimeters?.hip, v2: latest.perimeters?.hip, unit: "cm" },
-        { label: "Abdome (fita)", v1: first.perimeters?.abdomen, v2: latest.perimeters?.abdomen, unit: "cm" },
-        { label: "Cintura (foco)", v1: first.perimeters?.waist, v2: latest.perimeters?.waist, unit: "cm" },
-        { label: "Peso Corporal", v1: first.weight, v2: latest.weight, unit: "kg" }
+        { label: "Quadril", v1: first.perimeters?.hip, v2: latest.perimeters?.hip, unit: " cm" },
+        { label: "Ombro", v1: first.perimeters?.shoulder, v2: latest.perimeters?.shoulder, unit: " cm" },
+        { label: "Abdome", v1: first.perimeters?.abdomen, v2: latest.perimeters?.abdomen, unit: " cm" },
+        { label: "Coxa (média)", v1: avgThigh(first), v2: avgThigh(latest), unit: " cm" },
+        { label: "Tórax", v1: first.perimeters?.chestRelaxed, v2: latest.perimeters?.chestRelaxed, unit: " cm" },
+        { label: "Dobra Abdominal", v1: first.skinfolds?.abdominal, v2: latest.skinfolds?.abdominal, unit: " mm" },
+        { label: "Supra Ilíaca", v1: first.skinfolds?.suprailiac, v2: latest.skinfolds?.suprailiac, unit: " mm" },
+        { label: "Axilar Média", v1: first.skinfolds?.midaxillary, v2: latest.skinfolds?.midaxillary, unit: " mm" },
+        { label: "Cintura (foco)", v1: first.perimeters?.waist, v2: latest.perimeters?.waist, unit: " cm" }
       ].filter(m => m.v1 !== null && m.v1 !== undefined && m.v2 !== null && m.v2 !== undefined);
 
       const maxAbs = Math.max(1, ...metrics.map(m => Math.abs(m.v2 - m.v1)));
       card.innerHTML = `
-        <h3 class="ex-title">Comparativo (${formatDateBR(first.date)} → ${formatDateBR(latest.date)})</h3>
-        <div class="ex-meta" style="margin-bottom:10px;">Diferença acumulada em dobras e medidas</div>
+        <h3 class="ex-title">Onde Perdeu — Reduções (${formatDateBR(first.date)} → ${formatDateBR(latest.date)})</h3>
+        <div class="ex-meta" style="margin-bottom:10px;">Comparativo de medidas (cm) e dobras cutâneas (mm)</div>
         ${metrics.map(m => {
           const d = m.v2 - m.v1;
           const pct = Math.min(100, (Math.abs(d) / maxAbs) * 100);
-          const color = d < -0.05 ? "var(--accent)" : Math.abs(d) <= 0.05 ? "var(--amber)" : "var(--red)";
+          const color = d < -0.05 ? "#FB7185" : Math.abs(d) <= 0.05 ? "var(--amber)" : "var(--red)";
+          const barBg = d < -0.05 ? "linear-gradient(90deg, #F97316, #FB7185)" : color;
           const sign = d > 0 ? "+" : "";
           return `
             <div class="delta-bar-row">
@@ -1937,12 +2108,81 @@
                 <span>${m.label} <span class="ex-meta">(${fmtBR(m.v1)} → ${fmtBR(m.v2)}${m.unit})</span></span>
                 <strong class="tabular" style="color:${color};">${sign}${fmtBR(d)}${m.unit}</strong>
               </div>
-              <div class="progress-track"><div class="progress-fill" style="width:${Math.max(4, pct).toFixed(0)}%; background:${color};"></div></div>
+              <div class="progress-track"><div class="progress-fill" style="width:${Math.max(4, pct).toFixed(0)}%; background:${barBg};"></div></div>
             </div>
           `;
         }).join("")}
       `;
     }
+
+    function renderInsightsCard(evals) {
+      const card = document.getElementById("evalInsightsCard");
+      if (!evals.length) { card.style.display = "none"; return; }
+      card.style.display = "block";
+      const first = evals[0];
+      const latest = evals[evals.length - 1];
+      const fatDiff = latest.fatPct - first.fatPct;
+      const rcqTxt = evals.length >= 2 ? `${fmtBR(first.rcq, 2)} → ${fmtBR(latest.rcq, 2)}` : `${fmtBR(latest.rcq, 2)}`;
+
+      card.innerHTML = `
+        <h3 class="ex-title">Pontos Importantes</h3>
+        <div class="ex-meta">Leitura prática para o ciclo até ${latest.validUntil ? formatDateBR(latest.validUntil) : "30/03/2027"}</div>
+        <div class="insights-grid">
+          <div class="insight-box">
+            <strong>💪 Recomposição corporal real</strong>
+            <span>${fatDiff < 0 ? `Queda de ${fmtBR(Math.abs(fatDiff))} p.p. de gordura` : "Acompanhe a gordura"} com preservação e ganho de massa magra (${fmtBR(latest.leanPct)}%).</span>
+          </div>
+          <div class="insight-box">
+            <strong>⚖️ RCQ: ${rcqTxt}</strong>
+            <span>Cintura estável em ${fmtBR(latest.perimeters?.waist)} cm enquanto o quadril reduziu para ${fmtBR(latest.perimeters?.hip)} cm.</span>
+          </div>
+          <div class="insight-box">
+            <strong>📊 IMC ${fmtBR(latest.imc)} / IAC ${latest.iac !== null ? `${fmtBR(latest.iac, 0)}%` : "—"}</strong>
+            <span>Indicadores gerais elevados por não separarem massa muscular da gordura corporal.</span>
+          </div>
+          <div class="insight-box">
+            <strong>🩺 Checar dobras zeradas</strong>
+            <span>Confirmar na reavaliação as marcações de 0,0 mm registradas em bíceps e panturrilha medial.</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScheduleCard() {
+      const card = document.getElementById("weeklyScheduleCard");
+      const todayIdx = new Date().getDay();
+      card.innerHTML = `
+        <h3 class="ex-title">Cronograma Semanal de Treinos</h3>
+        <div class="ex-meta" style="margin-bottom:8px;">Divisão Upper / Lower (4 dias musculação + cardio direcionado). Toque no dia para abrir o treino.</div>
+        ${WEEKLY_SCHEDULE.map(item => {
+          const isToday = item.dayIdx === todayIdx;
+          const clickable = item.workoutKey ? `style="cursor:pointer;" onclick="jumpToWorkout('${item.workoutKey}')"` : "";
+          return `
+            <div class="sched-row ${isToday ? 'today' : ''}" ${clickable}>
+              <div>
+                <strong>${item.day}${isToday ? ' (Hoje)' : ''}</strong>
+                <div class="ex-meta">${escapeHtml(item.focus)}</div>
+              </div>
+              <div style="text-align:right; font-size:0.74rem; color:var(--accent); font-weight:700; white-space:nowrap;">
+                ${escapeHtml(item.cardio)}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    window.jumpToWorkout = (workoutKey) => {
+      if (!WORKOUTS[workoutKey]) return;
+      state.activeWorkout = workoutKey;
+      saveState();
+      renderPills();
+      renderWorkout();
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+      document.querySelector('.nav-btn[data-tab="treino"]')?.classList.add("active");
+      document.getElementById("tab-treino")?.classList.add("active");
+    };
 
     function renderAsymmetryCard(evals) {
       const card = document.getElementById("asymmetryCard");
@@ -2118,10 +2358,13 @@
       const guide = EXERCISE_GUIDES[exId] || { muscles: "", pose: "cardio", cues: [], mistake: "" };
       const activeName = getExDisplayName(foundEx);
       const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent("execucao " + activeName)}`;
+      const imgSrc = EXERCISE_IMAGES[exId];
 
       document.getElementById("guideTitle").textContent = activeName;
       document.getElementById("guideMuscles").textContent = guide.muscles;
-      document.getElementById("guideSvgBox").innerHTML = renderExerciseSvg(guide.pose);
+      document.getElementById("guideSvgBox").innerHTML = imgSrc
+        ? `<img src="${imgSrc}" alt="${escapeHtml(activeName)}" />`
+        : renderExerciseSvg(guide.pose);
       document.getElementById("guideCues").innerHTML = guide.cues.map(c => `<li>${escapeHtml(c)}</li>`).join("");
       document.getElementById("guideMistake").textContent = guide.mistake;
       document.getElementById("guideVideoLink").href = searchUrl;
@@ -2131,13 +2374,47 @@
     document.getElementById("closeGuideTop").onclick = () => guideModal.classList.remove("open");
     guideModal.onclick = (e) => { if (e.target === guideModal) guideModal.classList.remove("open"); };
 
+    const workoutGuideModal = document.getElementById("workoutGuideModal");
+    window.openWorkoutGuide = (workoutKey = state.activeWorkout) => {
+      const w = WORKOUTS[workoutKey];
+      if (!w) return;
+      document.getElementById("wgModalTitle").textContent = w.name;
+      document.getElementById("wgModalSub").textContent = w.subtitle;
+      document.getElementById("wgGrid").innerHTML = w.exercises.map(ex => {
+        const imgSrc = EXERCISE_IMAGES[ex.id] || "";
+        const name = getExDisplayName(ex);
+        return `
+          <div class="wg-item" onclick="workoutGuideModal.classList.remove('open'); openExerciseGuide('${ex.id}');">
+            ${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(name)}" />` : ""}
+            <div class="wg-title">${escapeHtml(name)}</div>
+            <div class="wg-sub">${ex.sets} × ${ex.reps} • ${ex.rest}s</div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("wgTechTable").innerHTML = w.exercises.map(ex => {
+        const guide = EXERCISE_GUIDES[ex.id];
+        return `
+          <div style="padding:7px 0; border-bottom:1px solid var(--border); font-size:0.78rem;">
+            <strong style="color:var(--accent);">${escapeHtml(getExDisplayName(ex))}</strong> (${ex.sets} × ${ex.reps})
+            <div style="color:var(--muted); margin-top:2px;">${escapeHtml(guide?.cues?.[0] || "")}</div>
+          </div>
+        `;
+      }).join("");
+      workoutGuideModal.classList.add("open");
+    };
+    document.getElementById("closeWg").onclick = () => workoutGuideModal.classList.remove("open");
+    document.getElementById("closeWgTop").onclick = () => workoutGuideModal.classList.remove("open");
+    workoutGuideModal.onclick = (e) => { if (e.target === workoutGuideModal) workoutGuideModal.classList.remove("open"); };
+
     function renderEvolution() {
       const evals = getSortedEvaluations();
       renderKPIs(evals);
       renderEvolutionChart(evals);
       renderGoals(evals);
       renderComparisonCard(evals);
+      renderInsightsCard(evals);
       renderAsymmetryCard(evals);
+      renderScheduleCard();
       renderEvaluationsList(evals);
     }
 
