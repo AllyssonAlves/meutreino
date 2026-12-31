@@ -440,10 +440,59 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
       padding: 18px;
     }
     .modal h3 { margin: 0 0 10px; }
+    .modal-section-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin: 14px 0 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .field-label { font-size: 0.72rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    .btn-sm {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .asym-row {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr 0.7fr 0.9fr;
+      gap: 6px;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .asym-row:last-child { border-bottom: none; }
+    .asym-head { font-size: 0.68rem; text-transform: uppercase; color: var(--muted); padding-top: 0; }
+    .delta-bar-row { margin-bottom: 10px; }
+    .delta-bar-top { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
+    .index-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .index-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+    .index-pill .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+    .index-pill .val { font-size: 1rem; font-weight: 800; margin: 2px 0; }
+    .index-pill .sub { font-size: 0.68rem; font-weight: 700; }
     .plate-form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -543,23 +592,7 @@
 
     <!-- ABA 2: EVOLUÇÃO -->
     <section id="tab-evolucao" class="tab-pane">
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-label">Peso</div>
-          <div class="kpi-val tabular">90,9 kg</div>
-          <div class="kpi-diff">-1,4 kg</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Gordura</div>
-          <div class="kpi-val tabular">19,3%</div>
-          <div class="kpi-diff">-3,3 p.p.</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Massa Magra</div>
-          <div class="kpi-val tabular">80,7%</div>
-          <div class="kpi-diff">+3,3 p.p.</div>
-        </div>
-      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
 
       <div class="card">
         <div class="card-header">
@@ -585,36 +618,19 @@
         </div>
       </div>
 
+      <div class="card" id="evalComparisonCard"></div>
+
+      <div class="card" id="asymmetryCard"></div>
+
       <div class="card">
-        <h3 class="ex-title">Reduções da Avaliação (18/11 → 30/12)</h3>
-        <div class="ex-meta" style="margin-bottom:10px;">Onde você mais perdeu medidas e dobras</div>
-        <svg viewBox="0 0 340 185" width="100%" style="display:block;">
-          <g font-family="sans-serif" font-size="11" fill="#94A3B8">
-            <text x="0" y="18">Dobra Abdominal</text>
-            <rect x="115" y="7" width="180" height="14" rx="4" fill="#14B8A6"/>
-            <text x="302" y="18" fill="#F1F5F9" font-weight="700">-9mm</text>
-
-            <text x="0" y="45">Supra Ilíaca</text>
-            <rect x="115" y="34" width="100" height="14" rx="4" fill="#14B8A6"/>
-            <text x="222" y="45" fill="#F1F5F9" font-weight="700">-5mm</text>
-
-            <text x="0" y="72">Axilar Média</text>
-            <rect x="115" y="61" width="100" height="14" rx="4" fill="#14B8A6"/>
-            <text x="222" y="72" fill="#F1F5F9" font-weight="700">-5mm</text>
-
-            <text x="0" y="99">Quadril</text>
-            <rect x="115" y="88" width="120" height="14" rx="4" fill="#10B981"/>
-            <text x="242" y="99" fill="#F1F5F9" font-weight="700">-2,0cm</text>
-
-            <text x="0" y="126">Abdome (fita)</text>
-            <rect x="115" y="115" width="90" height="14" rx="4" fill="#10B981"/>
-            <text x="212" y="126" fill="#F1F5F9" font-weight="700">-1,5cm</text>
-
-            <text x="0" y="153">Cintura (foco)</text>
-            <rect x="115" y="142" width="10" height="14" rx="4" fill="#F59E0B"/>
-            <text x="132" y="153" fill="#F59E0B" font-weight="700">0,0cm (96cm)</text>
-          </g>
-        </svg>
+        <div class="card-header">
+          <div>
+            <h3 class="ex-title">Avaliações Físicas</h3>
+            <div class="ex-meta">Histórico completo de medidas, índices e dobras</div>
+          </div>
+          <button class="btn-sm" id="btnNewEval" style="color:var(--accent); border-color:var(--accent);">+ Nova</button>
+        </div>
+        <div id="evaluationsList"></div>
       </div>
 
       <div class="card">
@@ -713,6 +729,140 @@
     </div>
   </div>
 
+  <!-- Modal Detalhes da Avaliação -->
+  <div class="modal-backdrop" id="evalDetailModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="evalDetailTitle">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3 id="evalDetailTitle" style="margin:0;">Avaliação</h3>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-sm" id="btnEditEval">✏️ Editar</button>
+          <button class="btn-sm" id="btnDeleteEval" style="color:var(--red);">🗑️</button>
+        </div>
+      </div>
+      <div id="evalDetailBody" style="margin-top:10px;"></div>
+      <button class="btn-primary" id="closeEvalDetail" style="margin-top:14px;">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Modal Nova / Editar Avaliação -->
+  <div class="modal-backdrop" id="evalFormModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="evalFormTitle">
+      <h3 id="evalFormTitle">📋 Nova Avaliação</h3>
+      <form id="evalForm">
+        <input type="hidden" id="evId" />
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="evLabel">Título</label>
+            <input class="set-input" type="text" id="evLabel" placeholder="Avaliação #2" required />
+          </div>
+          <div>
+            <label class="field-label" for="evDate">Data</label>
+            <input class="set-input tabular" type="date" id="evDate" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div>
+            <label class="field-label" for="evValidUntil">Validade (opcional)</label>
+            <input class="set-input tabular" type="date" id="evValidUntil" />
+          </div>
+          <div>
+            <label class="field-label" for="evProtocol">Protocolo</label>
+            <input class="set-input" type="text" id="evProtocol" placeholder="7 dobras / Siri" />
+          </div>
+        </div>
+
+        <div class="modal-section-title">Composição & Índices</div>
+        <div class="form-grid-3">
+          <div>
+            <label class="field-label" for="evWeight">Peso (kg)</label>
+            <input class="set-input tabular" type="number" step="0.1" id="evWeight" required />
+          </div>
+          <div>
+            <label class="field-label" for="evFat">Gordura (%)</label>
+            <input class="set-input tabular" type="number" step="0.1" id="evFat" required />
+          </div>
+          <div>
+            <label class="field-label" for="evLean">M. Magra (%)</label>
+            <input class="set-input tabular" type="number" step="0.1" id="evLean" placeholder="Auto" />
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div>
+            <label class="field-label" for="evImc">IMC</label>
+            <input class="set-input tabular" type="number" step="0.1" id="evImc" />
+          </div>
+          <div>
+            <label class="field-label" for="evIac">IAC (%)</label>
+            <input class="set-input tabular" type="number" step="0.1" id="evIac" />
+          </div>
+          <div>
+            <label class="field-label" for="evRcq">RCQ</label>
+            <input class="set-input tabular" type="number" step="0.01" id="evRcq" placeholder="Auto" />
+          </div>
+        </div>
+
+        <div class="modal-section-title">Perímetros — Tronco & Outros (cm)</div>
+        <div class="form-grid-3">
+          <div><label class="field-label" for="evWaist">Cintura</label><input class="set-input tabular" type="number" step="0.1" id="evWaist" /></div>
+          <div><label class="field-label" for="evAbdomen">Abdome</label><input class="set-input tabular" type="number" step="0.1" id="evAbdomen" /></div>
+          <div><label class="field-label" for="evHip">Quadril</label><input class="set-input tabular" type="number" step="0.1" id="evHip" /></div>
+        </div>
+        <div class="form-grid-2">
+          <div><label class="field-label" for="evChestR">Tórax relaxado</label><input class="set-input tabular" type="number" step="0.1" id="evChestR" /></div>
+          <div><label class="field-label" for="evChestI">Tórax inspirado</label><input class="set-input tabular" type="number" step="0.1" id="evChestI" /></div>
+        </div>
+        <div class="form-grid-2">
+          <div><label class="field-label" for="evNeck">Pescoço</label><input class="set-input tabular" type="number" step="0.1" id="evNeck" /></div>
+          <div><label class="field-label" for="evShoulder">Ombro</label><input class="set-input tabular" type="number" step="0.1" id="evShoulder" /></div>
+        </div>
+
+        <div class="modal-section-title">Perímetros — Membros Esq / Dir (cm)</div>
+        <div class="form-grid-2">
+          <div><label class="field-label" for="evArmRL">Braço rel. Esq</label><input class="set-input tabular" type="number" step="0.1" id="evArmRL" /></div>
+          <div><label class="field-label" for="evArmRR">Braço rel. Dir</label><input class="set-input tabular" type="number" step="0.1" id="evArmRR" /></div>
+        </div>
+        <div class="form-grid-2">
+          <div><label class="field-label" for="evArmFL">Braço cont. Esq</label><input class="set-input tabular" type="number" step="0.1" id="evArmFL" /></div>
+          <div><label class="field-label" for="evArmFR">Braço cont. Dir</label><input class="set-input tabular" type="number" step="0.1" id="evArmFR" /></div>
+        </div>
+        <div class="form-grid-2">
+          <div><label class="field-label" for="evForearmL">Antebraço Esq</label><input class="set-input tabular" type="number" step="0.1" id="evForearmL" /></div>
+          <div><label class="field-label" for="evForearmR">Antebraço Dir</label><input class="set-input tabular" type="number" step="0.1" id="evForearmR" /></div>
+        </div>
+        <div class="form-grid-2">
+          <div><label class="field-label" for="evThighL">Coxa Esq</label><input class="set-input tabular" type="number" step="0.1" id="evThighL" /></div>
+          <div><label class="field-label" for="evThighR">Coxa Dir</label><input class="set-input tabular" type="number" step="0.1" id="evThighR" /></div>
+        </div>
+        <div class="form-grid-2">
+          <div><label class="field-label" for="evCalfL">Panturrilha Esq</label><input class="set-input tabular" type="number" step="0.1" id="evCalfL" /></div>
+          <div><label class="field-label" for="evCalfR">Panturrilha Dir</label><input class="set-input tabular" type="number" step="0.1" id="evCalfR" /></div>
+        </div>
+
+        <div class="modal-section-title">Dobras Cutâneas (mm)</div>
+        <div class="form-grid-3">
+          <div><label class="field-label" for="evSfSub">Subescapular</label><input class="set-input tabular" type="number" step="0.1" id="evSfSub" /></div>
+          <div><label class="field-label" for="evSfTri">Tríceps</label><input class="set-input tabular" type="number" step="0.1" id="evSfTri" /></div>
+          <div><label class="field-label" for="evSfBi">Bíceps</label><input class="set-input tabular" type="number" step="0.1" id="evSfBi" /></div>
+        </div>
+        <div class="form-grid-3">
+          <div><label class="field-label" for="evSfChest">Tórax</label><input class="set-input tabular" type="number" step="0.1" id="evSfChest" /></div>
+          <div><label class="field-label" for="evSfAx">Axilar média</label><input class="set-input tabular" type="number" step="0.1" id="evSfAx" /></div>
+          <div><label class="field-label" for="evSfSupra">Supra ilíaca</label><input class="set-input tabular" type="number" step="0.1" id="evSfSupra" /></div>
+        </div>
+        <div class="form-grid-3">
+          <div><label class="field-label" for="evSfAbd">Abdominal</label><input class="set-input tabular" type="number" step="0.1" id="evSfAbd" /></div>
+          <div><label class="field-label" for="evSfThigh">Coxa medial</label><input class="set-input tabular" type="number" step="0.1" id="evSfThigh" /></div>
+          <div><label class="field-label" for="evSfCalf">Pant. medial</label><input class="set-input tabular" type="number" step="0.1" id="evSfCalf" /></div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button type="button" class="btn-secondary" id="cancelEvalForm" style="flex:1;">Cancelar</button>
+          <button type="submit" class="btn-primary" style="flex:2; margin-top:0;">💾 Salvar Avaliação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const WORKOUTS = {
       A: {
@@ -773,6 +923,48 @@
 
     const STORAGE_KEY = "meu_treino_v2";
 
+    // Primeira avaliação física registrada (18/11/2026)
+    const DEFAULT_EVALUATIONS = [
+      {
+        id: "eval_1",
+        label: "Avaliação #1",
+        date: "2026-11-18",
+        validUntil: "2027-02-18",
+        protocol: "Jackson, Pollock & Ward (7 dobras) e Siri",
+        weight: 92.3,
+        fatPct: 22.6,
+        leanPct: 77.4,
+        imc: 29.8,
+        iac: 27,
+        rcq: 0.90,
+        perimeters: {
+          armRelaxedL: 33.5, armRelaxedR: 34.5,
+          armFlexedL: 36.0, armFlexedR: 37.0,
+          forearmL: 29.0, forearmR: 29.0,
+          thighL: 62.5, thighR: 64.0,
+          calfL: 42.0, calfR: 41.0,
+          chestRelaxed: 108.0, chestInspired: 109.0,
+          waist: 96.0, abdomen: 103.0, hip: 107.0,
+          neck: 39.5, shoulder: 123.0
+        },
+        skinfolds: {
+          subscapular: 28.0,
+          triceps: 13.0,
+          biceps: 0.0,
+          chest: 15.0,
+          midaxillary: 22.0,
+          suprailiac: 27.0,
+          abdominal: 35.0,
+          thigh: 17.0,
+          calf: 0.0
+        }
+      }
+    ];
+
+    function cloneDefaultEvaluations() {
+      return JSON.parse(JSON.stringify(DEFAULT_EVALUATIONS));
+    }
+
     function createDefaultState() {
       return {
         activeWorkout: "A",
@@ -782,12 +974,66 @@
         prs: {},
         history: [],
         habits: {},
-        goals: { fat: 16.0, waist: 90.0, weight: 86.0 }
+        goals: { fat: 16.0, waist: 90.0, weight: 86.0 },
+        evaluations: cloneDefaultEvaluations()
       };
     }
 
     function isPlainObject(val) {
       return Boolean(val) && typeof val === "object" && !Array.isArray(val);
+    }
+
+    function toNumOrNull(v) {
+      if (v === "" || v === null || v === undefined) return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function normalizeEvaluation(raw, idx = 0) {
+      if (!isPlainObject(raw) || typeof raw.date !== "string") return null;
+      const weight = toNumOrNull(raw.weight);
+      const fatPct = toNumOrNull(raw.fatPct);
+      if (weight === null || fatPct === null) return null;
+      const leanPct = toNumOrNull(raw.leanPct) ?? Math.round((100 - fatPct) * 10) / 10;
+      const pRaw = isPlainObject(raw.perimeters) ? raw.perimeters : {};
+      const sRaw = isPlainObject(raw.skinfolds) ? raw.skinfolds : {};
+      const waist = toNumOrNull(pRaw.waist);
+      const hip = toNumOrNull(pRaw.hip);
+      const rcq = toNumOrNull(raw.rcq) ?? (waist && hip ? Math.round((waist / hip) * 100) / 100 : null);
+      return {
+        id: typeof raw.id === "string" && raw.id ? raw.id : `eval_${Date.now()}_${idx}`,
+        label: typeof raw.label === "string" && raw.label ? raw.label : `Avaliação #${idx + 1}`,
+        date: raw.date,
+        validUntil: typeof raw.validUntil === "string" ? raw.validUntil : "",
+        protocol: typeof raw.protocol === "string" ? raw.protocol : "",
+        weight,
+        fatPct,
+        leanPct,
+        imc: toNumOrNull(raw.imc),
+        iac: toNumOrNull(raw.iac),
+        rcq,
+        perimeters: {
+          armRelaxedL: toNumOrNull(pRaw.armRelaxedL), armRelaxedR: toNumOrNull(pRaw.armRelaxedR),
+          armFlexedL: toNumOrNull(pRaw.armFlexedL), armFlexedR: toNumOrNull(pRaw.armFlexedR),
+          forearmL: toNumOrNull(pRaw.forearmL), forearmR: toNumOrNull(pRaw.forearmR),
+          thighL: toNumOrNull(pRaw.thighL), thighR: toNumOrNull(pRaw.thighR),
+          calfL: toNumOrNull(pRaw.calfL), calfR: toNumOrNull(pRaw.calfR),
+          chestRelaxed: toNumOrNull(pRaw.chestRelaxed), chestInspired: toNumOrNull(pRaw.chestInspired),
+          waist, abdomen: toNumOrNull(pRaw.abdomen), hip,
+          neck: toNumOrNull(pRaw.neck), shoulder: toNumOrNull(pRaw.shoulder)
+        },
+        skinfolds: {
+          subscapular: toNumOrNull(sRaw.subscapular),
+          triceps: toNumOrNull(sRaw.triceps),
+          biceps: toNumOrNull(sRaw.biceps),
+          chest: toNumOrNull(sRaw.chest),
+          midaxillary: toNumOrNull(sRaw.midaxillary),
+          suprailiac: toNumOrNull(sRaw.suprailiac),
+          abdominal: toNumOrNull(sRaw.abdominal),
+          thigh: toNumOrNull(sRaw.thigh),
+          calf: toNumOrNull(sRaw.calf)
+        }
+      };
     }
 
     // Garante integridade dos dados ao carregar do localStorage ou importar JSON
@@ -799,6 +1045,10 @@
         ? raw.history.filter(h => isPlainObject(h) && typeof h.date === "string" && typeof h.workout === "string")
         : [];
       const goalsRaw = isPlainObject(raw.goals) ? raw.goals : {};
+      const parsedEvals = Array.isArray(raw.evaluations)
+        ? raw.evaluations.map((ev, i) => normalizeEvaluation(ev, i)).filter(Boolean)
+        : [];
+      const evaluations = parsedEvals.length ? parsedEvals : cloneDefaultEvaluations();
       return {
         activeWorkout,
         swapped: isPlainObject(raw.swapped) ? raw.swapped : {},
@@ -807,6 +1057,7 @@
         prs: isPlainObject(raw.prs) ? raw.prs : {},
         history,
         habits: isPlainObject(raw.habits) ? raw.habits : {},
+        evaluations,
         goals: {
           fat: Number.isFinite(Number(goalsRaw.fat)) ? Number(goalsRaw.fat) : def.goals.fat,
           waist: Number.isFinite(Number(goalsRaw.waist)) ? Number(goalsRaw.waist) : def.goals.waist,
@@ -1231,35 +1482,424 @@
       showToast(`Treino salvo! ${doneSets} séries • ${Math.round(vol)} kg${prTxt}`, "success");
     };
 
+    // Avaliações, KPIs, Metas e Assimetria
+    function fmtBR(val, decimals = 1) {
+      if (val === null || val === undefined || !Number.isFinite(Number(val))) return "—";
+      return Number(val).toFixed(decimals).replace(".", ",");
+    }
+
+    function getSortedEvaluations() {
+      return [...(state.evaluations || [])].sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderKPIs(evals) {
+      const grid = document.getElementById("kpiGrid");
+      if (!evals.length) {
+        grid.innerHTML = `<div class="kpi" style="grid-column:span 3;"><div class="ex-meta">Nenhuma avaliação registrada.</div></div>`;
+        return;
+      }
+      const latest = evals[evals.length - 1];
+      const prev = evals.length >= 2 ? evals[evals.length - 2] : null;
+      const fatKg = (latest.weight * latest.fatPct) / 100;
+      const leanKg = (latest.weight * latest.leanPct) / 100;
+
+      const deltaTxt = (cur, old, unit, lowerIsBetter = true, decimals = 1) => {
+        if (old === null || old === undefined || cur === null || cur === undefined) return null;
+        const d = cur - old;
+        const sign = d > 0 ? "+" : "";
+        const good = lowerIsBetter ? d <= 0 : d >= 0;
+        return {
+          text: `${sign}${fmtBR(d, decimals)}${unit}`,
+          color: Math.abs(d) < 0.01 ? "var(--muted)" : good ? "var(--green)" : "var(--amber)"
+        };
+      };
+
+      const wDiff = prev ? deltaTxt(latest.weight, prev.weight, " kg", true) : { text: `${formatDateBR(latest.date)}`, color: "var(--muted)" };
+      const fDiff = prev ? deltaTxt(latest.fatPct, prev.fatPct, " p.p.", true) : { text: `${fmtBR(fatKg)} kg`, color: "var(--amber)" };
+      const lDiff = prev ? deltaTxt(latest.leanPct, prev.leanPct, " p.p.", false) : { text: `${fmtBR(leanKg)} kg`, color: "var(--green)" };
+
+      grid.innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label">Peso</div>
+          <div class="kpi-val tabular">${fmtBR(latest.weight)} kg</div>
+          <div class="kpi-diff tabular" style="color:${wDiff.color};">${wDiff.text}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Gordura</div>
+          <div class="kpi-val tabular">${fmtBR(latest.fatPct)}%</div>
+          <div class="kpi-diff tabular" style="color:${fDiff.color};">${fDiff.text}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Massa Magra</div>
+          <div class="kpi-val tabular">${fmtBR(latest.leanPct)}%</div>
+          <div class="kpi-diff tabular" style="color:${lDiff.color};">${lDiff.text}</div>
+        </div>
+      `;
+    }
+
     // Metas
-    function renderGoals() {
+    function renderGoals(evals = getSortedEvaluations()) {
       document.getElementById("goalFat").value = state.goals.fat;
       document.getElementById("goalWaist").value = state.goals.waist;
       document.getElementById("goalWeight").value = state.goals.weight;
 
+      const first = evals[0];
+      const latest = evals[evals.length - 1];
+      if (!first || !latest) {
+        document.getElementById("goalsContainer").innerHTML = `<div class="ex-meta">Registre uma avaliação para acompanhar suas metas.</div>`;
+        return;
+      }
+
       const items = [
-        { label: "Gordura Corporal", cur: 19.3, start: 22.6, goal: state.goals.fat, unit: "%" },
-        { label: "Cintura", cur: 96.0, start: 96.0, goal: state.goals.waist, unit: " cm" },
-        { label: "Peso Corporal", cur: 90.9, start: 92.3, goal: state.goals.weight, unit: " kg" }
+        { label: "Gordura Corporal", cur: latest.fatPct, start: first.fatPct, goal: state.goals.fat, unit: "%" },
+        { label: "Cintura", cur: latest.perimeters?.waist, start: first.perimeters?.waist, goal: state.goals.waist, unit: " cm" },
+        { label: "Peso Corporal", cur: latest.weight, start: first.weight, goal: state.goals.weight, unit: " kg" }
       ];
       document.getElementById("goalsContainer").innerHTML = items.map(it => {
+        if (it.cur === null || it.cur === undefined) {
+          return `<div class="goal-row"><div class="goal-top"><span><strong>${it.label}</strong></span><span class="ex-meta">Sem medida</span></div></div>`;
+        }
+        const startVal = it.start ?? it.cur;
         const dist = Math.max(0, it.cur - it.goal).toFixed(1);
-        const totalDelta = it.start - it.goal;
+        const totalDelta = startVal - it.goal;
         let pct = 0;
         if (it.cur <= it.goal) pct = 100;
-        else if (totalDelta > 0) pct = Math.min(100, Math.max(0, ((it.start - it.cur) / totalDelta) * 100));
+        else if (totalDelta > 0) pct = Math.min(100, Math.max(0, ((startVal - it.cur) / totalDelta) * 100));
 
         return `
           <div class="goal-row">
             <div class="goal-top">
-              <span><strong>${it.label}</strong>: ${it.cur}${it.unit} → Meta ${it.goal}${it.unit}</span>
-              <span class="tabular" style="color:var(--accent);">${Number(dist) === 0 ? 'Meta batida!' : `Faltam ${dist}${it.unit}`}</span>
+              <span><strong>${it.label}</strong>: ${fmtBR(it.cur)}${it.unit} → Meta ${fmtBR(it.goal)}${it.unit}</span>
+              <span class="tabular" style="color:var(--accent);">${Number(dist) === 0 ? 'Meta batida!' : `Faltam ${fmtBR(dist)}${it.unit}`}</span>
             </div>
             <div class="progress-track"><div class="progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
           </div>
         `;
       }).join("");
     }
+
+    function renderComparisonCard(evals) {
+      const card = document.getElementById("evalComparisonCard");
+      if (!evals.length) {
+        card.innerHTML = `<h3 class="ex-title">Resumo da Avaliação</h3><div class="ex-meta">Nenhuma avaliação registrada ainda.</div>`;
+        return;
+      }
+
+      if (evals.length === 1) {
+        const ev = evals[0];
+        const sf = ev.skinfolds || {};
+        const sum7 = [sf.subscapular, sf.triceps, sf.chest, sf.midaxillary, sf.suprailiac, sf.abdominal, sf.thigh]
+          .reduce((acc, v) => acc + (Number(v) || 0), 0);
+
+        card.innerHTML = `
+          <h3 class="ex-title">${escapeHtml(ev.label)} — Linha de Base (${formatDateBR(ev.date)})</h3>
+          <div class="ex-meta">${escapeHtml(ev.protocol || "Avaliação física")}${ev.validUntil ? ` • Validade: ${formatDateBR(ev.validUntil)}` : ""}</div>
+          <div class="index-pills">
+            <div class="index-pill">
+              <div class="lbl">IMC</div>
+              <div class="val tabular">${fmtBR(ev.imc)}</div>
+              <div class="sub" style="color:var(--amber);">Sobrepeso</div>
+            </div>
+            <div class="index-pill">
+              <div class="lbl">IAC</div>
+              <div class="val tabular">${ev.iac !== null ? `${fmtBR(ev.iac, 0)}%` : "—"}</div>
+              <div class="sub" style="color:var(--red);">Obesidade</div>
+            </div>
+            <div class="index-pill">
+              <div class="lbl">RCQ</div>
+              <div class="val tabular">${fmtBR(ev.rcq, 2)}</div>
+              <div class="sub" style="color:var(--amber);">Risco Moderado</div>
+            </div>
+          </div>
+          <div class="ex-meta" style="margin-top:10px;">
+            Soma das 7 dobras: <strong style="color:var(--text);">${fmtBR(sum7)} mm</strong> • Cintura: <strong style="color:var(--text);">${fmtBR(ev.perimeters?.waist)} cm</strong> • Abdome: <strong style="color:var(--text);">${fmtBR(ev.perimeters?.abdomen)} cm</strong> • Quadril: <strong style="color:var(--text);">${fmtBR(ev.perimeters?.hip)} cm</strong>
+          </div>
+          <div class="ex-meta" style="margin-top:6px; color:var(--accent);">
+            Registre a próxima avaliação em "+ Nova" para gerar o gráfico comparativo automático.
+          </div>
+        `;
+        return;
+      }
+
+      const first = evals[0];
+      const latest = evals[evals.length - 1];
+      const metrics = [
+        { label: "Dobra Abdominal", v1: first.skinfolds?.abdominal, v2: latest.skinfolds?.abdominal, unit: "mm" },
+        { label: "Supra Ilíaca", v1: first.skinfolds?.suprailiac, v2: latest.skinfolds?.suprailiac, unit: "mm" },
+        { label: "Axilar Média", v1: first.skinfolds?.midaxillary, v2: latest.skinfolds?.midaxillary, unit: "mm" },
+        { label: "Quadril", v1: first.perimeters?.hip, v2: latest.perimeters?.hip, unit: "cm" },
+        { label: "Abdome (fita)", v1: first.perimeters?.abdomen, v2: latest.perimeters?.abdomen, unit: "cm" },
+        { label: "Cintura (foco)", v1: first.perimeters?.waist, v2: latest.perimeters?.waist, unit: "cm" },
+        { label: "Peso Corporal", v1: first.weight, v2: latest.weight, unit: "kg" }
+      ].filter(m => m.v1 !== null && m.v1 !== undefined && m.v2 !== null && m.v2 !== undefined);
+
+      const maxAbs = Math.max(1, ...metrics.map(m => Math.abs(m.v2 - m.v1)));
+      card.innerHTML = `
+        <h3 class="ex-title">Comparativo (${formatDateBR(first.date)} → ${formatDateBR(latest.date)})</h3>
+        <div class="ex-meta" style="margin-bottom:10px;">Diferença acumulada em dobras e medidas</div>
+        ${metrics.map(m => {
+          const d = m.v2 - m.v1;
+          const pct = Math.min(100, (Math.abs(d) / maxAbs) * 100);
+          const color = d < -0.05 ? "var(--accent)" : Math.abs(d) <= 0.05 ? "var(--amber)" : "var(--red)";
+          const sign = d > 0 ? "+" : "";
+          return `
+            <div class="delta-bar-row">
+              <div class="delta-bar-top">
+                <span>${m.label} <span class="ex-meta">(${fmtBR(m.v1)} → ${fmtBR(m.v2)}${m.unit})</span></span>
+                <strong class="tabular" style="color:${color};">${sign}${fmtBR(d)}${m.unit}</strong>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${Math.max(4, pct).toFixed(0)}%; background:${color};"></div></div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function renderAsymmetryCard(evals) {
+      const card = document.getElementById("asymmetryCard");
+      if (!evals.length) { card.style.display = "none"; return; }
+      card.style.display = "block";
+      const latest = evals[evals.length - 1];
+      const p = latest.perimeters || {};
+      const pairs = [
+        { label: "Braço relaxado", l: p.armRelaxedL, r: p.armRelaxedR },
+        { label: "Braço contraído", l: p.armFlexedL, r: p.armFlexedR },
+        { label: "Antebraço", l: p.forearmL, r: p.forearmR },
+        { label: "Coxa", l: p.thighL, r: p.thighR },
+        { label: "Panturrilha", l: p.calfL, r: p.calfR }
+      ].filter(x => x.l !== null || x.r !== null);
+
+      card.innerHTML = `
+        <h3 class="ex-title">Simetria Esquerdo vs Direito (${escapeHtml(latest.label)})</h3>
+        <div class="ex-meta" style="margin-bottom:8px;">Controle para os exercícios unilaterais (ESQ primeiro)</div>
+        <div class="asym-row asym-head">
+          <div>Região</div><div style="text-align:center;">Esq</div><div style="text-align:center;">Dir</div><div style="text-align:right;">Diferença</div>
+        </div>
+        ${pairs.map(x => {
+          const diff = x.l !== null && x.r !== null ? x.l - x.r : null;
+          let diffHtml = "—";
+          if (diff !== null) {
+            if (Math.abs(diff) < 0.05) diffHtml = `<span style="color:var(--green);">Simétrico</span>`;
+            else if (diff < 0) diffHtml = `<span style="color:var(--amber);">${fmtBR(diff)} cm (E)</span>`;
+            else diffHtml = `<span style="color:var(--accent);">+${fmtBR(diff)} cm (E)</span>`;
+          }
+          return `
+            <div class="asym-row">
+              <div><strong>${x.label}</strong></div>
+              <div class="tabular" style="text-align:center;">${fmtBR(x.l)}</div>
+              <div class="tabular" style="text-align:center;">${fmtBR(x.r)}</div>
+              <div class="tabular" style="text-align:right; font-weight:700;">${diffHtml}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function renderEvaluationsList(evals) {
+      const el = document.getElementById("evaluationsList");
+      if (!evals.length) {
+        el.innerHTML = `<div class="ex-meta">Nenhuma avaliação cadastrada.</div>`;
+        return;
+      }
+      el.innerHTML = [...evals].reverse().map(ev => `
+        <div class="hist-item">
+          <div>
+            <strong>${escapeHtml(ev.label)}</strong>
+            <div class="ex-meta">${formatDateBR(ev.date)} • ${fmtBR(ev.weight)} kg • ${fmtBR(ev.fatPct)}% GC${ev.perimeters?.waist ? ` • Cintura ${fmtBR(ev.perimeters.waist)} cm` : ""}</div>
+          </div>
+          <button class="btn-sm" onclick="openEvalDetail('${escapeHtml(ev.id)}')">Detalhes</button>
+        </div>
+      `).join("");
+    }
+
+    function renderEvolution() {
+      const evals = getSortedEvaluations();
+      renderKPIs(evals);
+      renderGoals(evals);
+      renderComparisonCard(evals);
+      renderAsymmetryCard(evals);
+      renderEvaluationsList(evals);
+    }
+
+    let currentDetailEvalId = null;
+    const evalDetailModal = document.getElementById("evalDetailModal");
+    const evalFormModal = document.getElementById("evalFormModal");
+
+    window.openEvalDetail = (id) => {
+      const ev = (state.evaluations || []).find(e => e.id === id);
+      if (!ev) return;
+      currentDetailEvalId = id;
+      document.getElementById("evalDetailTitle").textContent = `${ev.label} (${formatDateBR(ev.date)})`;
+      const p = ev.perimeters || {};
+      const sf = ev.skinfolds || {};
+      document.getElementById("evalDetailBody").innerHTML = `
+        <div class="ex-meta">${escapeHtml(ev.protocol || "Sem protocolo informado")}${ev.validUntil ? ` • Validade: ${formatDateBR(ev.validUntil)}` : ""}</div>
+        <div class="index-pills">
+          <div class="index-pill"><div class="lbl">Peso</div><div class="val tabular">${fmtBR(ev.weight)} kg</div></div>
+          <div class="index-pill"><div class="lbl">Gordura</div><div class="val tabular">${fmtBR(ev.fatPct)}%</div></div>
+          <div class="index-pill"><div class="lbl">M. Magra</div><div class="val tabular">${fmtBR(ev.leanPct)}%</div></div>
+        </div>
+        <div class="index-pills">
+          <div class="index-pill"><div class="lbl">IMC</div><div class="val tabular">${fmtBR(ev.imc)}</div></div>
+          <div class="index-pill"><div class="lbl">IAC</div><div class="val tabular">${ev.iac !== null ? `${fmtBR(ev.iac, 0)}%` : "—"}</div></div>
+          <div class="index-pill"><div class="lbl">RCQ</div><div class="val tabular">${fmtBR(ev.rcq, 2)}</div></div>
+        </div>
+
+        <div class="modal-section-title">Perímetros (cm)</div>
+        <div style="font-size:0.82rem; display:grid; grid-template-columns:1fr 1fr; gap:6px 12px;">
+          <div>Braço rel. E/D: <strong class="tabular">${fmtBR(p.armRelaxedL)} / ${fmtBR(p.armRelaxedR)}</strong></div>
+          <div>Braço cont. E/D: <strong class="tabular">${fmtBR(p.armFlexedL)} / ${fmtBR(p.armFlexedR)}</strong></div>
+          <div>Antebraço E/D: <strong class="tabular">${fmtBR(p.forearmL)} / ${fmtBR(p.forearmR)}</strong></div>
+          <div>Coxa E/D: <strong class="tabular">${fmtBR(p.thighL)} / ${fmtBR(p.thighR)}</strong></div>
+          <div>Panturrilha E/D: <strong class="tabular">${fmtBR(p.calfL)} / ${fmtBR(p.calfR)}</strong></div>
+          <div>Tórax rel./insp.: <strong class="tabular">${fmtBR(p.chestRelaxed)} / ${fmtBR(p.chestInspired)}</strong></div>
+          <div>Cintura: <strong class="tabular">${fmtBR(p.waist)}</strong></div>
+          <div>Abdome: <strong class="tabular">${fmtBR(p.abdomen)}</strong></div>
+          <div>Quadril: <strong class="tabular">${fmtBR(p.hip)}</strong></div>
+          <div>Pescoço / Ombro: <strong class="tabular">${fmtBR(p.neck)} / ${fmtBR(p.shoulder)}</strong></div>
+        </div>
+
+        <div class="modal-section-title">Dobras Cutâneas (mm)</div>
+        <div style="font-size:0.82rem; display:grid; grid-template-columns:1fr 1fr; gap:6px 12px;">
+          <div>Subescapular: <strong class="tabular">${fmtBR(sf.subscapular)}</strong></div>
+          <div>Tríceps: <strong class="tabular">${fmtBR(sf.triceps)}</strong></div>
+          <div>Bíceps: <strong class="tabular">${fmtBR(sf.biceps)}</strong></div>
+          <div>Tórax: <strong class="tabular">${fmtBR(sf.chest)}</strong></div>
+          <div>Axilar média: <strong class="tabular">${fmtBR(sf.midaxillary)}</strong></div>
+          <div>Supra ilíaca: <strong class="tabular">${fmtBR(sf.suprailiac)}</strong></div>
+          <div>Abdominal: <strong class="tabular">${fmtBR(sf.abdominal)}</strong></div>
+          <div>Coxa medial: <strong class="tabular">${fmtBR(sf.thigh)}</strong></div>
+          <div>Panturrilha medial: <strong class="tabular">${fmtBR(sf.calf)}</strong></div>
+        </div>
+      `;
+      evalDetailModal.classList.add("open");
+    };
+
+    function setFormVal(id, val) {
+      document.getElementById(id).value = val !== null && val !== undefined ? val : "";
+    }
+
+    function openEvalForm(editId = null) {
+      const ev = editId ? (state.evaluations || []).find(e => e.id === editId) : null;
+      document.getElementById("evalFormTitle").textContent = ev ? `✏️ Editar ${ev.label}` : "📋 Nova Avaliação";
+      setFormVal("evId", ev ? ev.id : "");
+      setFormVal("evLabel", ev ? ev.label : `Avaliação #${(state.evaluations?.length || 0) + 1}`);
+      setFormVal("evDate", ev ? ev.date : getLocalDateKey());
+      setFormVal("evValidUntil", ev ? ev.validUntil : "");
+      setFormVal("evProtocol", ev ? ev.protocol : "Jackson, Pollock & Ward (7 dobras) e Siri");
+      setFormVal("evWeight", ev?.weight);
+      setFormVal("evFat", ev?.fatPct);
+      setFormVal("evLean", ev?.leanPct);
+      setFormVal("evImc", ev?.imc);
+      setFormVal("evIac", ev?.iac);
+      setFormVal("evRcq", ev?.rcq);
+
+      const p = ev?.perimeters || {};
+      setFormVal("evWaist", p.waist);
+      setFormVal("evAbdomen", p.abdomen);
+      setFormVal("evHip", p.hip);
+      setFormVal("evChestR", p.chestRelaxed);
+      setFormVal("evChestI", p.chestInspired);
+      setFormVal("evNeck", p.neck);
+      setFormVal("evShoulder", p.shoulder);
+      setFormVal("evArmRL", p.armRelaxedL);
+      setFormVal("evArmRR", p.armRelaxedR);
+      setFormVal("evArmFL", p.armFlexedL);
+      setFormVal("evArmFR", p.armFlexedR);
+      setFormVal("evForearmL", p.forearmL);
+      setFormVal("evForearmR", p.forearmR);
+      setFormVal("evThighL", p.thighL);
+      setFormVal("evThighR", p.thighR);
+      setFormVal("evCalfL", p.calfL);
+      setFormVal("evCalfR", p.calfR);
+
+      const sf = ev?.skinfolds || {};
+      setFormVal("evSfSub", sf.subscapular);
+      setFormVal("evSfTri", sf.triceps);
+      setFormVal("evSfBi", sf.biceps);
+      setFormVal("evSfChest", sf.chest);
+      setFormVal("evSfAx", sf.midaxillary);
+      setFormVal("evSfSupra", sf.suprailiac);
+      setFormVal("evSfAbd", sf.abdominal);
+      setFormVal("evSfThigh", sf.thigh);
+      setFormVal("evSfCalf", sf.calf);
+
+      evalFormModal.classList.add("open");
+    }
+
+    document.getElementById("btnNewEval").onclick = () => openEvalForm(null);
+    document.getElementById("closeEvalDetail").onclick = () => evalDetailModal.classList.remove("open");
+    evalDetailModal.onclick = (e) => { if (e.target === evalDetailModal) evalDetailModal.classList.remove("open"); };
+    document.getElementById("cancelEvalForm").onclick = () => evalFormModal.classList.remove("open");
+    evalFormModal.onclick = (e) => { if (e.target === evalFormModal) evalFormModal.classList.remove("open"); };
+
+    document.getElementById("btnEditEval").onclick = () => {
+      evalDetailModal.classList.remove("open");
+      if (currentDetailEvalId) openEvalForm(currentDetailEvalId);
+    };
+
+    document.getElementById("btnDeleteEval").onclick = () => {
+      if (!currentDetailEvalId) return;
+      if ((state.evaluations?.length || 0) <= 1) {
+        showToast("Mantenha pelo menos 1 avaliação registrada.", "warn");
+        return;
+      }
+      if (!confirm("Excluir esta avaliação?")) return;
+      state.evaluations = state.evaluations.filter(e => e.id !== currentDetailEvalId);
+      saveState();
+      evalDetailModal.classList.remove("open");
+      renderEvolution();
+      showToast("Avaliação removida.");
+    };
+
+    document.getElementById("evalForm").onsubmit = (e) => {
+      e.preventDefault();
+      const g = (id) => document.getElementById(id).value;
+      const existingId = g("evId");
+      const normalized = normalizeEvaluation({
+        id: existingId || `eval_${Date.now()}`,
+        label: g("evLabel").trim(),
+        date: g("evDate"),
+        validUntil: g("evValidUntil"),
+        protocol: g("evProtocol").trim(),
+        weight: g("evWeight"),
+        fatPct: g("evFat"),
+        leanPct: g("evLean"),
+        imc: g("evImc"),
+        iac: g("evIac"),
+        rcq: g("evRcq"),
+        perimeters: {
+          waist: g("evWaist"), abdomen: g("evAbdomen"), hip: g("evHip"),
+          chestRelaxed: g("evChestR"), chestInspired: g("evChestI"),
+          neck: g("evNeck"), shoulder: g("evShoulder"),
+          armRelaxedL: g("evArmRL"), armRelaxedR: g("evArmRR"),
+          armFlexedL: g("evArmFL"), armFlexedR: g("evArmFR"),
+          forearmL: g("evForearmL"), forearmR: g("evForearmR"),
+          thighL: g("evThighL"), thighR: g("evThighR"),
+          calfL: g("evCalfL"), calfR: g("evCalfR")
+        },
+        skinfolds: {
+          subscapular: g("evSfSub"), triceps: g("evSfTri"), biceps: g("evSfBi"),
+          chest: g("evSfChest"), midaxillary: g("evSfAx"), suprailiac: g("evSfSupra"),
+          abdominal: g("evSfAbd"), thigh: g("evSfThigh"), calf: g("evSfCalf")
+        }
+      }, state.evaluations.length);
+
+      if (!normalized) {
+        showToast("Preencha data, peso e % de gordura válidos.", "warn");
+        return;
+      }
+
+      if (existingId) {
+        state.evaluations = state.evaluations.map(ev => ev.id === existingId ? normalized : ev);
+      } else {
+        state.evaluations.push(normalized);
+      }
+      saveState();
+      evalFormModal.classList.remove("open");
+      renderEvolution();
+      showToast(`${normalized.label} salva!`, "success");
+    };
 
     ["goalFat", "goalWaist", "goalWeight"].forEach(id => {
       document.getElementById(id).oninput = () => {
@@ -1470,7 +2110,7 @@
           saveState();
           renderPills();
           renderWorkout();
-          renderGoals();
+          renderEvolution();
           renderHeatmap();
           renderHabits();
           renderHistory();
@@ -1496,7 +2136,7 @@
     // Inicialização
     renderPills();
     renderWorkout();
-    renderGoals();
+    renderEvolution();
     renderHeatmap();
     renderHabits();
     renderHistory();
