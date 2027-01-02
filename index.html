@@ -55,7 +55,7 @@
       background: rgba(7, 10, 15, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: max(12px, env(safe-area-inset-top)) 16px 12px;
     }
     .header-top {
       display: flex;
@@ -67,6 +67,9 @@
     .brand span { color: var(--accent); }
     .header-actions { display: flex; gap: 6px; }
     .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
@@ -76,6 +79,7 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .icon-btn svg, .nav-btn svg { flex-shrink: 0; }
     .icon-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
 
     /* Barra de progresso ao vivo */
@@ -828,6 +832,53 @@
       gap: 8px;
     }
     .hist-item:last-child { border-bottom: none; }
+    .hist-item.clickable {
+      cursor: pointer;
+      padding: 10px 8px;
+      border-radius: 10px;
+      transition: background 0.15s ease;
+    }
+    .hist-item.clickable:hover { background: rgba(255, 255, 255, 0.04); }
+
+    /* Sub-abas da Evolução */
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+    .subtab-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .subtab-btn.active {
+      background: var(--accent);
+      color: #041311;
+    }
+    .evo-subpane { display: none; }
+    .evo-subpane.active { display: block; }
+    .ex-select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin: 8px 0 6px;
+    }
 
     /* Toast não-intrusivo */
     .toast {
@@ -865,13 +916,25 @@
     <div class="header-top">
       <div class="brand">Meu<span>Treino</span></div>
       <div class="header-actions">
-        <button class="icon-btn" id="btnPlates" title="Calculadora de Anilhas">⚖️ Anilhas</button>
-        <button class="icon-btn" id="btnWake" title="Manter tela acesa">☀️ Tela</button>
-        <button class="icon-btn" id="btnFocus" title="Modo Foco">🎯 Foco</button>
+        <button class="icon-btn" id="btnPlates" title="Calculadora de Anilhas">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M3 10v4"/><path d="M6 8v8"/><path d="M18 8v8"/><path d="M21 10v4"/><path d="M12 6.5v11"/></svg>
+          <span>Anilhas</span>
+        </button>
+        <button class="icon-btn" id="btnWake" title="Manter tela acesa">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span>Tela</span>
+        </button>
+        <button class="icon-btn" id="btnFocus" title="Modo Foco">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Foco</span>
+        </button>
       </div>
     </div>
     <div class="session-bar">
-      <button class="session-timer-btn tabular" id="btnSessionTimer" title="Iniciar ou pausar cronômetro do treino">⏱️ 00:00</button>
+      <button class="session-timer-btn tabular" id="btnSessionTimer" title="Iniciar ou zerar cronômetro do treino" style="display:inline-flex; align-items:center; gap:4px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="sessionTimerText">00:00</span>
+      </button>
       <span class="tabular" id="progressText">0/0 séries</span>
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       <span class="tabular" id="volumeText">0 kg</span>
@@ -890,57 +953,71 @@
 
     <!-- ABA 2: EVOLUÇÃO -->
     <section id="tab-evolucao" class="tab-pane">
-      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="subtabs" role="tablist">
+        <button class="subtab-btn active" data-subtab="resumo" onclick="setEvoSubtab('resumo')">Resumo &amp; Metas</button>
+        <button class="subtab-btn" data-subtab="medidas" onclick="setEvoSubtab('medidas')">Medidas &amp; Simetria</button>
+        <button class="subtab-btn" data-subtab="agenda" onclick="setEvoSubtab('agenda')">Agenda &amp; Avaliações</button>
+      </div>
 
-      <div class="card" id="evolutionChartCard"></div>
+      <div class="evo-subpane active" id="evo-sub-resumo">
+        <div class="kpi-grid" id="kpiGrid"></div>
 
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="ex-title">Metas até 30/03/2027</h3>
-            <div class="ex-meta">Acompanhamento de distância até o objetivo</div>
+        <div class="card" id="evolutionChartCard"></div>
+
+        <div class="card" id="exerciseProgressCard"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="ex-title">Metas até 30/03/2027</h3>
+              <div class="ex-meta">Acompanhamento de distância até o objetivo</div>
+            </div>
           </div>
-        </div>
-        <div id="goalsContainer"></div>
-        <div class="goal-inputs">
-          <div>
-            <label for="goalFat">Meta Gordura (%)</label>
-            <input class="set-input tabular" type="number" step="0.5" id="goalFat" />
-          </div>
-          <div>
-            <label for="goalWaist">Meta Cintura (cm)</label>
-            <input class="set-input tabular" type="number" step="0.5" id="goalWaist" />
-          </div>
-          <div>
-            <label for="goalWeight">Meta Peso (kg)</label>
-            <input class="set-input tabular" type="number" step="0.5" id="goalWeight" />
+          <div id="goalsContainer"></div>
+          <div class="goal-inputs">
+            <div>
+              <label for="goalFat">Meta Gordura (%)</label>
+              <input class="set-input tabular" type="number" step="0.5" id="goalFat" />
+            </div>
+            <div>
+              <label for="goalWaist">Meta Cintura (cm)</label>
+              <input class="set-input tabular" type="number" step="0.5" id="goalWaist" />
+            </div>
+            <div>
+              <label for="goalWeight">Meta Peso (kg)</label>
+              <input class="set-input tabular" type="number" step="0.5" id="goalWeight" />
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="card" id="evalComparisonCard"></div>
+      <div class="evo-subpane" id="evo-sub-medidas">
+        <div class="card" id="evalComparisonCard"></div>
 
-      <div class="card" id="evalInsightsCard"></div>
+        <div class="card" id="evalInsightsCard"></div>
 
-      <div class="card" id="asymmetryCard"></div>
-
-      <div class="card" id="weeklyScheduleCard"></div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h3 class="ex-title">Avaliações Físicas</h3>
-            <div class="ex-meta">Histórico completo de medidas, índices e dobras</div>
-          </div>
-          <button class="btn-sm" id="btnNewEval" style="color:var(--accent); border-color:var(--accent);">+ Nova</button>
-        </div>
-        <div id="evaluationsList"></div>
+        <div class="card" id="asymmetryCard"></div>
       </div>
 
-      <div class="card">
-        <h3 class="ex-title">Consistência (Últimas 12 semanas)</h3>
-        <div class="ex-meta">Cada quadrado preenchido representa dias com treino salvo</div>
-        <div class="heatmap" id="heatmap"></div>
+      <div class="evo-subpane" id="evo-sub-agenda">
+        <div class="card" id="weeklyScheduleCard"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="ex-title">Avaliações Físicas</h3>
+              <div class="ex-meta">Histórico completo de medidas, índices e dobras</div>
+            </div>
+            <button class="btn-sm" id="btnNewEval" style="color:var(--accent); border-color:var(--accent);">+ Nova</button>
+          </div>
+          <div id="evaluationsList"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="ex-title">Consistência (Últimas 12 semanas)</h3>
+          <div class="ex-meta">Cada quadrado preenchido representa dias com treino salvo</div>
+          <div class="heatmap" id="heatmap"></div>
+        </div>
       </div>
     </section>
 
@@ -982,10 +1059,46 @@
 
   <!-- Navegação Inferior -->
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="treino"><span class="ico">🏋️</span>Treino</button>
-    <button class="nav-btn" data-tab="evolucao"><span class="ico">📈</span>Evolução</button>
-    <button class="nav-btn" data-tab="historico"><span class="ico">🗂️</span>Histórico</button>
+    <button class="nav-btn active" data-tab="treino">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M3 10v4"/><path d="M6 8v8"/><path d="M18 8v8"/><path d="M21 10v4"/><path d="M12 6.5v11"/></svg>
+      <span>Treino</span>
+    </button>
+    <button class="nav-btn" data-tab="evolucao">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      <span>Evolução</span>
+    </button>
+    <button class="nav-btn" data-tab="historico">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Histórico</span>
+    </button>
   </nav>
+
+  <!-- Modal Detalhes do Treino no Histórico -->
+  <div class="modal-backdrop" id="historyDetailModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="histDetailTitle">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <h3 id="histDetailTitle" style="margin:0;">Detalhes do Treino</h3>
+          <div class="ex-meta" id="histDetailMeta"></div>
+        </div>
+        <button class="btn-sm" id="btnDeleteHistory" style="color:var(--red);">🗑️</button>
+      </div>
+      <div id="histDetailBody" style="margin-top:12px;"></div>
+      <button class="btn-primary" id="closeHistoryDetail" style="margin-top:14px;">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação Estilizado -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" style="max-width:360px;">
+      <h3 id="confirmTitle" style="margin:0 0 6px;">Confirmar ação</h3>
+      <div class="ex-meta" id="confirmMessage" style="font-size:0.86rem; color:var(--text);"></div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button class="btn-secondary" id="confirmCancel" style="flex:1;">Cancelar</button>
+        <button class="btn-primary" id="confirmOk" style="flex:1; margin-top:0;">Confirmar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Guia / Como Fazer Exercício -->
   <div class="modal-backdrop" id="exerciseGuideModal">
@@ -1645,6 +1758,45 @@
       }[ch]));
     }
 
+    // Modal de confirmação estilizado e suporte à tecla Esc
+    const confirmModal = document.getElementById("confirmModal");
+    let pendingConfirmCb = null;
+
+    function openConfirmModal({ title = "Confirmar ação", message = "", confirmText = "Confirmar", danger = false, onConfirm }) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      const okBtn = document.getElementById("confirmOk");
+      okBtn.textContent = confirmText;
+      okBtn.style.background = danger ? "var(--red)" : "var(--accent)";
+      okBtn.style.color = danger ? "#fff" : "#041311";
+      pendingConfirmCb = onConfirm;
+      confirmModal.classList.add("open");
+    }
+
+    document.getElementById("confirmCancel").onclick = () => {
+      pendingConfirmCb = null;
+      confirmModal.classList.remove("open");
+    };
+    confirmModal.onclick = (e) => {
+      if (e.target === confirmModal) {
+        pendingConfirmCb = null;
+        confirmModal.classList.remove("open");
+      }
+    };
+    document.getElementById("confirmOk").onclick = () => {
+      const cb = pendingConfirmCb;
+      pendingConfirmCb = null;
+      confirmModal.classList.remove("open");
+      if (cb) cb();
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        pendingConfirmCb = null;
+      }
+    });
+
     // Toast feedback
     let toastTimer = null;
     function showToast(msg, type = "info") {
@@ -1834,14 +1986,12 @@
 
     function updateSessionTimerDisplay() {
       const btn = document.getElementById("btnSessionTimer");
+      const txt = document.getElementById("sessionTimerText");
       if (!btn) return;
-      if (state.sessionStartedAt) {
-        btn.textContent = `⏱️ ${formatElapsed(Date.now() - state.sessionStartedAt)}`;
-        btn.classList.add("running");
-      } else {
-        btn.textContent = "⏱️ 00:00";
-        btn.classList.remove("running");
-      }
+      const label = state.sessionStartedAt ? formatElapsed(Date.now() - state.sessionStartedAt) : "00:00";
+      if (txt) txt.textContent = label;
+      else btn.textContent = label;
+      btn.classList.toggle("running", Boolean(state.sessionStartedAt));
     }
 
     function ensureSessionTimerRunning() {
@@ -1864,10 +2014,17 @@
 
     document.getElementById("btnSessionTimer").onclick = () => {
       if (state.sessionStartedAt) {
-        if (!confirm("Zerar o cronômetro da sessão atual?")) return;
-        stopSessionTimer();
-        saveState();
-        showToast("Cronômetro da sessão zerado.");
+        openConfirmModal({
+          title: "Zerar cronômetro?",
+          message: "Isso reinicia o tempo da sessão atual para 00:00.",
+          confirmText: "Zerar",
+          danger: true,
+          onConfirm: () => {
+            stopSessionTimer();
+            saveState();
+            showToast("Cronômetro da sessão zerado.");
+          }
+        });
       } else {
         ensureSessionTimerRunning();
         showToast("Cronômetro da sessão iniciado!", "success");
@@ -2207,6 +2364,7 @@
     document.getElementById("btnFinishWorkout").onclick = () => {
       const w = WORKOUTS[state.activeWorkout];
       let vol = 0, doneSets = 0, newPRs = 0;
+      const recordedExercises = [];
 
       w.exercises.forEach(ex => {
         const logs = getExLogs(ex);
@@ -2223,18 +2381,32 @@
         );
 
         let exMaxKg = 0;
+        let exVol = 0;
+        const doneSetDetails = [];
         logs.forEach(s => {
           if (s.done) {
             doneSets++;
+            const kg = parseFloat(s.kg) || 0;
+            const reps = parseFloat(s.reps) || 0;
+            doneSetDetails.push({ kg: s.kg, reps: s.reps });
             if (ex.type === "strength") {
-              const kg = parseFloat(s.kg) || 0;
-              const reps = parseFloat(s.reps) || 0;
               vol += kg * reps;
+              exVol += kg * reps;
               if (kg > exMaxKg) exMaxKg = kg;
             }
           }
           s.done = false;
           s.leftDone = false;
+        });
+
+        recordedExercises.push({
+          id: ex.id,
+          variantKey,
+          name: getExDisplayName(ex),
+          type: ex.type,
+          maxKg: exMaxKg,
+          volume: Math.round(exVol),
+          sets: doneSetDetails
         });
 
         if (ex.type === "strength" && exMaxKg > (parseFloat(state.prs[variantKey]) || 0)) {
@@ -2260,13 +2432,15 @@
         workout: w.name,
         sets: doneSets,
         volume: Math.round(vol),
-        durationMin
+        durationMin,
+        exercises: recordedExercises
       });
 
       saveState();
       renderWorkout();
       renderHistory();
       renderHeatmap();
+      renderExerciseProgressChart();
       const prTxt = newPRs > 0 ? ` • ${newPRs} novo(s) PR!` : "";
       const durTxt = durationMin ? ` • ${durationMin} min` : "";
       showToast(`Treino salvo! ${doneSets} séries • ${Math.round(vol)} kg${durTxt}${prTxt}`, "success");
@@ -2745,10 +2919,99 @@
     document.getElementById("closeWgTop").onclick = () => workoutGuideModal.classList.remove("open");
     workoutGuideModal.onclick = (e) => { if (e.target === workoutGuideModal) workoutGuideModal.classList.remove("open"); };
 
+    let activeEvoSubtab = "resumo";
+    window.setEvoSubtab = (sub) => {
+      activeEvoSubtab = sub;
+      document.querySelectorAll(".subtab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.subtab === sub);
+      });
+      document.querySelectorAll(".evo-subpane").forEach(p => {
+        p.classList.toggle("active", p.id === `evo-sub-${sub}`);
+      });
+    };
+
+    let selectedProgressExId = "supino_reto";
+    window.setProgressExercise = (exId) => {
+      selectedProgressExId = exId;
+      renderExerciseProgressChart();
+    };
+
+    function renderExerciseProgressChart() {
+      const card = document.getElementById("exerciseProgressCard");
+      if (!card) return;
+      const strengthExs = [];
+      Object.values(WORKOUTS).forEach(w => {
+        w.exercises.forEach(ex => {
+          if (ex.type === "strength") strengthExs.push(ex);
+        });
+      });
+
+      const optionsHtml = strengthExs.map(ex => `
+        <option value="${ex.id}" ${ex.id === selectedProgressExId ? "selected" : ""}>${escapeHtml(getExDisplayName(ex))}</option>
+      `).join("");
+
+      const pts = [];
+      [...(state.history || [])].reverse().forEach(h => {
+        if (!Array.isArray(h.exercises)) return;
+        const found = h.exercises.find(e => e.id === selectedProgressExId);
+        if (found && Number(found.maxKg) > 0) {
+          pts.push({ date: h.date, kg: Number(found.maxKg), vol: Number(found.volume) || 0 });
+        }
+      });
+
+      if (!pts.length) {
+        card.innerHTML = `
+          <h3 class="ex-title">Progressão de Carga</h3>
+          <div class="ex-meta">Evolução de carga máxima por exercício salvo</div>
+          <select class="ex-select" aria-label="Selecionar exercício" onchange="setProgressExercise(this.value)">${optionsHtml}</select>
+          <div class="ex-meta" style="padding:8px 0;">Finalize um treino com este exercício para gerar a curva de carga.</div>
+        `;
+        return;
+      }
+
+      const W = 360, H = 140, padL = 36, padR = 20, padT = 20, padB = 26;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const vals = pts.map(p => p.kg);
+      let minV = Math.min(...vals);
+      let maxV = Math.max(...vals);
+      const span = Math.max(4, maxV - minV);
+      minV = Math.max(0, minV - span * 0.2);
+      maxV += span * 0.2;
+
+      const yPx = v => padT + ((maxV - v) / (maxV - minV)) * plotH;
+      const xPx = i => pts.length === 1 ? padL + plotW * 0.5 : padL + (i / (pts.length - 1)) * plotW;
+      const coords = pts.map((p, i) => ({ ...p, x: xPx(i), py: yPx(p.kg) }));
+      const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.py.toFixed(1)}`).join(" ");
+      const bestKg = Math.max(...vals);
+
+      card.innerHTML = `
+        <div class="card-header" style="margin-bottom:4px;">
+          <div>
+            <h3 class="ex-title">Progressão de Carga</h3>
+            <div class="ex-meta">Carga máxima registrada nos treinos salvos</div>
+          </div>
+          <span class="badge badge-pr">Máx ${fmtBR(bestKg)} kg</span>
+        </div>
+        <select class="ex-select" aria-label="Selecionar exercício" onchange="setProgressExercise(this.value)">${optionsHtml}</select>
+        <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block; overflow:visible;">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#243047" stroke-width="1"/>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#243047" stroke-width="1"/>
+          ${coords.length > 1 ? `<path d="${linePath}" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+          ${coords.map(c => `
+            <circle cx="${c.x.toFixed(1)}" cy="${c.py.toFixed(1)}" r="4.5" fill="#070A0F" stroke="#10B981" stroke-width="2.5"/>
+            <text x="${c.x.toFixed(1)}" y="${(c.py - 9).toFixed(1)}" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="800" font-family="sans-serif">${fmtBR(c.kg)}</text>
+            <text x="${c.x.toFixed(1)}" y="${padT + plotH + 16}" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="sans-serif">${formatDateBR(c.date).slice(0, 5)}</text>
+          `).join("")}
+        </svg>
+      `;
+    }
+
     function renderEvolution() {
       const evals = getSortedEvaluations();
       renderKPIs(evals);
       renderEvolutionChart(evals);
+      renderExerciseProgressChart();
       renderGoals(evals);
       renderComparisonCard(evals);
       renderInsightsCard(evals);
@@ -2880,12 +3143,19 @@
         showToast("Mantenha pelo menos 1 avaliação registrada.", "warn");
         return;
       }
-      if (!confirm("Excluir esta avaliação?")) return;
-      state.evaluations = state.evaluations.filter(e => e.id !== currentDetailEvalId);
-      saveState();
-      evalDetailModal.classList.remove("open");
-      renderEvolution();
-      showToast("Avaliação removida.");
+      openConfirmModal({
+        title: "Excluir avaliação?",
+        message: "Essa ação remove a avaliação selecionada do histórico.",
+        confirmText: "Excluir",
+        danger: true,
+        onConfirm: () => {
+          state.evaluations = state.evaluations.filter(e => e.id !== currentDetailEvalId);
+          saveState();
+          evalDetailModal.classList.remove("open");
+          renderEvolution();
+          showToast("Avaliação removida.");
+        }
+      });
     };
 
     document.getElementById("evalForm").onsubmit = (e) => {
@@ -2970,20 +3240,78 @@
       document.getElementById("heatmap").innerHTML = html;
     }
 
-    // Histórico
+    // Histórico detalhado clicável
+    let currentHistoryIdx = null;
+    const historyDetailModal = document.getElementById("historyDetailModal");
+
+    window.openHistoryDetail = (idx) => {
+      const h = state.history?.[idx];
+      if (!h) return;
+      currentHistoryIdx = idx;
+      document.getElementById("histDetailTitle").textContent = h.workout;
+      document.getElementById("histDetailMeta").textContent = `${formatDateBR(h.date)} • ${Number(h.sets) || 0} séries • ${Number(h.volume) || 0} kg${h.durationMin ? ` • ${Number(h.durationMin)} min` : ""}`;
+      const body = document.getElementById("histDetailBody");
+      if (Array.isArray(h.exercises) && h.exercises.length) {
+        body.innerHTML = h.exercises.map(ex => {
+          const setsTxt = (ex.sets || []).map(s => {
+            if (ex.type === "time") return `${s.kg ? `+${s.kg}kg ` : ""}${s.reps || "-"}s`;
+            if (ex.type === "cardio") return `${s.kg ? `Nv ${s.kg} • ` : ""}${s.reps || "-"} min`;
+            return `${s.kg || 0}kg×${s.reps || 0}`;
+          }).join(" • ");
+          return `
+            <div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:0.82rem;">
+              <div style="display:flex; justify-content:space-between; gap:8px;">
+                <strong>${escapeHtml(ex.name)}</strong>
+                ${ex.type === "strength" && ex.maxKg ? `<span class="tabular" style="color:var(--accent); font-weight:700;">Máx ${fmtBR(ex.maxKg)} kg</span>` : ""}
+              </div>
+              <div class="ex-meta tabular">${escapeHtml(setsTxt || "—")}</div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        body.innerHTML = `<div class="ex-meta">Treino salvo antes da atualização de histórico detalhado.</div>`;
+      }
+      historyDetailModal.classList.add("open");
+    };
+
+    document.getElementById("closeHistoryDetail").onclick = () => historyDetailModal.classList.remove("open");
+    historyDetailModal.onclick = (e) => { if (e.target === historyDetailModal) historyDetailModal.classList.remove("open"); };
+    document.getElementById("btnDeleteHistory").onclick = () => {
+      if (currentHistoryIdx === null) return;
+      openConfirmModal({
+        title: "Excluir treino?",
+        message: "Esse treino será removido do histórico e do mapa de consistência.",
+        confirmText: "Excluir",
+        danger: true,
+        onConfirm: () => {
+          state.history.splice(currentHistoryIdx, 1);
+          currentHistoryIdx = null;
+          saveState();
+          historyDetailModal.classList.remove("open");
+          renderHistory();
+          renderHeatmap();
+          renderExerciseProgressChart();
+          showToast("Treino removido do histórico.");
+        }
+      });
+    };
+
     function renderHistory() {
       const el = document.getElementById("historyList");
       if (!state.history.length) {
         el.innerHTML = `<div class="ex-meta">Nenhum treino salvo ainda. Finalize seu primeiro treino na aba Treino!</div>`;
         return;
       }
-      el.innerHTML = state.history.map(h => `
-        <div class="hist-item">
+      el.innerHTML = state.history.map((h, idx) => `
+        <div class="hist-item clickable" onclick="openHistoryDetail(${idx})">
           <div>
             <strong>${escapeHtml(h.workout)}</strong>
             <div class="ex-meta">${escapeHtml(formatDateBR(h.date))} • ${Number(h.sets) || 0} séries${h.durationMin ? ` • ${Number(h.durationMin)} min` : ""}</div>
           </div>
-          <div class="tabular" style="font-weight:800; color:var(--accent);">${Number(h.volume) || 0} kg</div>
+          <div style="text-align:right;">
+            <div class="tabular" style="font-weight:800; color:var(--accent);">${Number(h.volume) || 0} kg</div>
+            <div class="ex-meta" style="font-size:0.7rem;">Detalhes ›</div>
+          </div>
         </div>
       `).join("");
     }
@@ -3139,18 +3467,25 @@
     };
 
     document.getElementById("btnResetToday").onclick = () => {
-      if (!confirm("Desmarcar todas as séries do treino atual?")) return;
-      WORKOUTS[state.activeWorkout].exercises.forEach(ex => {
-        const key = getVariantKey(ex);
-        if (state.logs[key]) {
-          state.logs[key].forEach(s => { s.done = false; s.leftDone = false; });
+      openConfirmModal({
+        title: "Limpar treino atual?",
+        message: "Todas as séries marcadas no treino de hoje serão desmarcadas e o cronômetro será zerado.",
+        confirmText: "Limpar",
+        danger: true,
+        onConfirm: () => {
+          WORKOUTS[state.activeWorkout].exercises.forEach(ex => {
+            const key = getVariantKey(ex);
+            if (state.logs[key]) {
+              state.logs[key].forEach(s => { s.done = false; s.leftDone = false; });
+            }
+          });
+          expandedDoneCards.clear();
+          stopSessionTimer();
+          saveState();
+          renderWorkout();
+          showToast("Séries do treino atual desmarcadas.");
         }
       });
-      expandedDoneCards.clear();
-      stopSessionTimer();
-      saveState();
-      renderWorkout();
-      showToast("Séries do treino atual desmarcadas.");
     };
 
     // Inicialização
