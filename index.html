@@ -6,6 +6,10 @@
   <meta name="theme-color" content="#070A0F" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MeuTreino" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
   <title>Meu Treino & Evolução</title>
   <style>
     :root {
@@ -908,6 +912,17 @@
     .toast.success { border-color: var(--green); background: #0d2b22; }
     .toast.warn { border-color: var(--amber); background: #2c210b; }
     .toast.error { border-color: var(--red); background: #2d1215; }
+    .offline-banner {
+      display: none;
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 6px 14px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    body.is-offline .offline-banner { display: block; }
   </style>
 </head>
 <body>
@@ -941,6 +956,7 @@
     </div>
   </header>
 
+  <div class="offline-banner" id="offlineBanner">Modo offline — treinos salvos localmente no aparelho</div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <main>
@@ -1026,6 +1042,12 @@
       <div class="card">
         <h3 class="ex-title">Treinos Concluídos</h3>
         <div id="historyList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="ex-title">App Instalável &amp; Offline</h3>
+        <div class="ex-meta" id="pwaStatusText" style="margin-bottom:10px;">Instale na tela inicial para abrir em tela cheia e usar sem internet na academia.</div>
+        <button class="btn-secondary" id="btnInstallApp" style="color:var(--accent); border-color:rgba(20,184,166,0.4);">📲 Instalar no Celular</button>
       </div>
 
       <div class="card">
@@ -3487,6 +3509,65 @@
         }
       });
     };
+
+    // PWA: Registro do Service Worker, detecção offline e botão Instalar
+    function updateOnlineStatus() {
+      const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      document.body.classList.toggle("is-offline", offline);
+    }
+    window.addEventListener?.("online", () => {
+      updateOnlineStatus();
+      showToast("Conexão restabelecida!", "success");
+    });
+    window.addEventListener?.("offline", () => {
+      updateOnlineStatus();
+      showToast("Sem internet — modo offline ativo.", "warn");
+    });
+    updateOnlineStatus();
+
+    let deferredInstallPrompt = null;
+    const btnInstallApp = document.getElementById("btnInstallApp");
+    const pwaStatusText = document.getElementById("pwaStatusText");
+
+    window.addEventListener?.("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (btnInstallApp) btnInstallApp.textContent = "📲 Instalar App Agora";
+    });
+
+    window.addEventListener?.("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (pwaStatusText) pwaStatusText.textContent = "App instalado e pronto para uso offline.";
+      if (btnInstallApp) btnInstallApp.style.display = "none";
+      showToast("MeuTreino instalado na tela inicial!", "success");
+    });
+
+    if (btnInstallApp) {
+      const isStandalone = window.matchMedia?.("(display-mode: standalone)")?.matches || navigator.standalone;
+      if (isStandalone) {
+        if (pwaStatusText) pwaStatusText.textContent = "Rodando em modo app instalado (offline ativo).";
+        btnInstallApp.style.display = "none";
+      }
+      btnInstallApp.onclick = async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const res = await deferredInstallPrompt.userChoice;
+          if (res?.outcome === "accepted") deferredInstallPrompt = null;
+        } else {
+          showToast("No menu do navegador, toque em 'Adicionar à tela inicial'.");
+        }
+      };
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener?.("load", () => {
+        navigator.serviceWorker.register("./sw.js").then(() => {
+          if (pwaStatusText && !navigator.standalone) {
+            pwaStatusText.textContent = "Cache offline pronto (funciona sem internet na academia).";
+          }
+        }).catch(() => {});
+      });
+    }
 
     // Inicialização
     if (state.sessionStartedAt) ensureSessionTimerRunning();
