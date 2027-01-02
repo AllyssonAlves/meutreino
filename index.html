@@ -83,9 +83,25 @@
       margin-top: 10px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-size: 0.78rem;
       color: var(--muted);
+    }
+    .session-timer-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .session-timer-btn.running {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
     }
     .progress-track {
       flex: 1;
@@ -276,6 +292,107 @@
       background: var(--green);
       border-color: var(--green);
       color: #03150e;
+    }
+    .unilateral-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      font-size: 0.76rem;
+    }
+    .unilateral-bar.left-done {
+      background: var(--green-bg);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .uni-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .uni-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #03150e;
+    }
+    .ex-footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+    .ex-footer-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn:hover { color: var(--text); }
+    .chip-btn.accent { color: var(--accent); border-color: rgba(20, 184, 166, 0.4); }
+    .ex-note-wrap { margin-top: 8px; }
+    .ex-note-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-family: inherit;
+    }
+    .ex-note-input:focus { outline: none; border-color: var(--accent); }
+    .ex-note-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-top: 8px;
+      font-size: 0.77rem;
+      color: #CBD5E1;
+      cursor: pointer;
+    }
+    .card.card-done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--surface));
+    }
+    .done-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(16, 185, 129, 0.25);
+      font-size: 0.78rem;
+      color: var(--green);
+      font-weight: 700;
     }
 
     .btn-primary {
@@ -754,6 +871,7 @@
       </div>
     </div>
     <div class="session-bar">
+      <button class="session-timer-btn tabular" id="btnSessionTimer" title="Iniciar ou pausar cronômetro do treino">⏱️ 00:00</button>
       <span class="tabular" id="progressText">0/0 séries</span>
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       <span class="tabular" id="volumeText">0 kg</span>
@@ -1386,6 +1504,8 @@
         logs: {},
         previous: {},
         prs: {},
+        notes: {},
+        sessionStartedAt: null,
         history: [],
         habits: {},
         evalSeedVersion: 2,
@@ -1477,6 +1597,10 @@
         logs: isPlainObject(raw.logs) ? raw.logs : {},
         previous: isPlainObject(raw.previous) ? raw.previous : {},
         prs: isPlainObject(raw.prs) ? raw.prs : {},
+        notes: isPlainObject(raw.notes) ? raw.notes : {},
+        sessionStartedAt: Number.isFinite(Number(raw.sessionStartedAt)) && Number(raw.sessionStartedAt) > 0
+          ? Number(raw.sessionStartedAt)
+          : null,
         history,
         habits: isPlainObject(raw.habits) ? raw.habits : {},
         evalSeedVersion: 2,
@@ -1679,19 +1803,76 @@
       return `${prevEntry.kg}kg × ${hasVal2 ? prevEntry.reps : "-"}`;
     }
 
+    const expandedDoneCards = new Set();
+    const editingNotes = new Set();
+
     function getExLogs(ex) {
       const key = getVariantKey(ex);
-      if (!Array.isArray(state.logs[key]) || state.logs[key].length !== ex.sets) {
+      if (!Array.isArray(state.logs[key]) || state.logs[key].length === 0) {
         const prev = Array.isArray(state.previous[key]) ? state.previous[key] : [];
-        const existing = Array.isArray(state.logs[key]) ? state.logs[key] : [];
-        state.logs[key] = Array.from({ length: ex.sets }, (_, i) => ({
-          kg: existing[i]?.kg ?? prev[i]?.kg ?? "",
-          reps: existing[i]?.reps ?? prev[i]?.reps ?? "",
-          done: Boolean(existing[i]?.done)
+        const len = Math.max(ex.sets, prev.length || 0);
+        state.logs[key] = Array.from({ length: len }, (_, i) => ({
+          kg: prev[i]?.kg ?? "",
+          reps: prev[i]?.reps ?? "",
+          done: false,
+          leftDone: false
         }));
       }
       return state.logs[key];
     }
+
+    // Cronômetro da sessão de treino ao vivo
+    let sessionTimerInterval = null;
+    function formatElapsed(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateSessionTimerDisplay() {
+      const btn = document.getElementById("btnSessionTimer");
+      if (!btn) return;
+      if (state.sessionStartedAt) {
+        btn.textContent = `⏱️ ${formatElapsed(Date.now() - state.sessionStartedAt)}`;
+        btn.classList.add("running");
+      } else {
+        btn.textContent = "⏱️ 00:00";
+        btn.classList.remove("running");
+      }
+    }
+
+    function ensureSessionTimerRunning() {
+      if (!state.sessionStartedAt) {
+        state.sessionStartedAt = Date.now();
+        saveState();
+      }
+      if (!sessionTimerInterval) {
+        sessionTimerInterval = setInterval(updateSessionTimerDisplay, 1000);
+      }
+      updateSessionTimerDisplay();
+    }
+
+    function stopSessionTimer() {
+      clearInterval(sessionTimerInterval);
+      sessionTimerInterval = null;
+      state.sessionStartedAt = null;
+      updateSessionTimerDisplay();
+    }
+
+    document.getElementById("btnSessionTimer").onclick = () => {
+      if (state.sessionStartedAt) {
+        if (!confirm("Zerar o cronômetro da sessão atual?")) return;
+        stopSessionTimer();
+        saveState();
+        showToast("Cronômetro da sessão zerado.");
+      } else {
+        ensureSessionTimerRunning();
+        showToast("Cronômetro da sessão iniciado!", "success");
+      }
+    };
 
     function findExerciseByKey(variantKey) {
       const baseId = variantKey.replace(/__backup$/, "");
@@ -1754,13 +1935,97 @@
       const logs = state.logs[variantKey];
       if (!logs?.[idx]) return;
       const row = logs[idx];
+      const prev = Array.isArray(state.previous[variantKey]) ? state.previous[variantKey] : [];
       row.done = !row.done;
       if (row.done) {
+        // Autopreenchimento inteligente a partir da sessão anterior se estiver vazio
+        if ((row.kg === "" || row.kg === undefined) && prev[idx]?.kg !== undefined && prev[idx]?.kg !== "") {
+          row.kg = prev[idx].kg;
+        }
+        if ((row.reps === "" || row.reps === undefined) && prev[idx]?.reps !== undefined && prev[idx]?.reps !== "") {
+          row.reps = prev[idx].reps;
+        }
+        ensureSessionTimerRunning();
         const ex = findExerciseByKey(variantKey);
         startRest(restTime, ex ? getExDisplayName(ex) : "");
+        if (logs.every(s => s.done)) {
+          expandedDoneCards.delete(variantKey);
+        }
       }
       saveState();
       renderWorkout();
+    };
+
+    window.toggleLeftDone = (variantKey, idx) => {
+      const logs = state.logs[variantKey];
+      if (!logs?.[idx]) return;
+      logs[idx].leftDone = !logs[idx].leftDone;
+      if (logs[idx].leftDone) {
+        ensureSessionTimerRunning();
+        showToast("Lado esquerdo marcado! Faça o direito no máximo com as mesmas reps.");
+      }
+      saveState();
+      renderWorkout();
+    };
+
+    window.copyPreviousSets = (variantKey) => {
+      const logs = state.logs[variantKey];
+      const prev = state.previous[variantKey];
+      if (!Array.isArray(logs) || !Array.isArray(prev) || !prev.length) return;
+      logs.forEach((s, i) => {
+        if (prev[i]?.kg !== undefined && prev[i]?.kg !== "") s.kg = prev[i].kg;
+        if (prev[i]?.reps !== undefined && prev[i]?.reps !== "") s.reps = prev[i].reps;
+      });
+      saveState();
+      renderWorkout();
+      showToast("Cargas e reps anteriores copiadas!", "success");
+    };
+
+    window.addSet = (variantKey) => {
+      const logs = state.logs[variantKey];
+      if (!Array.isArray(logs)) return;
+      const prev = state.previous[variantKey] || [];
+      const last = logs[logs.length - 1] || prev[logs.length] || {};
+      logs.push({
+        kg: last.kg ?? "",
+        reps: last.reps ?? "",
+        done: false,
+        leftDone: false
+      });
+      expandedDoneCards.add(variantKey);
+      saveState();
+      renderWorkout();
+    };
+
+    window.removeSet = (variantKey) => {
+      const logs = state.logs[variantKey];
+      if (!Array.isArray(logs) || logs.length <= 1) {
+        showToast("Mantenha pelo menos 1 série.", "warn");
+        return;
+      }
+      logs.pop();
+      saveState();
+      renderWorkout();
+    };
+
+    window.toggleDoneCardExpand = (variantKey) => {
+      if (expandedDoneCards.has(variantKey)) expandedDoneCards.delete(variantKey);
+      else expandedDoneCards.add(variantKey);
+      renderWorkout();
+    };
+
+    window.toggleNoteEditor = (variantKey) => {
+      if (editingNotes.has(variantKey)) editingNotes.delete(variantKey);
+      else editingNotes.add(variantKey);
+      renderWorkout();
+    };
+
+    window.updateExerciseNote = (variantKey, val) => {
+      if (!isPlainObject(state.notes)) state.notes = {};
+      const trimmed = String(val || "").trim();
+      if (trimmed) state.notes[variantKey] = val;
+      else delete state.notes[variantKey];
+      saveState();
     };
 
     function updateSessionBar() {
@@ -1826,9 +2091,20 @@
           : 0;
         const isNewPR = ex.type === "strength" && maxDone > 0 && maxDone > committedPR;
         const metaExtra = ex.type === "strength" && committedPR > 0 ? ` • Recorde: ${committedPR} kg` : "";
+        const allDone = logs.length > 0 && logs.every(s => s.done);
+        const isCollapsed = allDone && !expandedDoneCards.has(variantKey);
+        const noteText = (state.notes && state.notes[variantKey]) || "";
+        const isEditingNote = editingNotes.has(variantKey);
+        const hasPrevData = prev.some(p => p && (p.kg !== "" || p.reps !== ""));
+        const nextPendingIdx = logs.findIndex(s => !s.done);
+        const doneSummaryTxt = logs.map(s => {
+          if (ex.type === "time") return `${s.reps || "-"}s`;
+          if (ex.type === "cardio") return `${s.reps || "-"}min`;
+          return s.kg ? `${s.kg}×${s.reps || "-"}` : `${s.reps || "-"}`;
+        }).join(" • ");
 
         html += `
-          <div class="card">
+          <div class="card ${allDone ? 'card-done' : ''}">
             <div class="card-header">
               <div class="ex-head-main">
                 ${imgSrc ? `<button class="ex-thumb" onclick="openExerciseGuide('${ex.id}')" title="Ampliar guia de ${escapeHtml(displayName)}"><img src="${imgSrc}" alt="${escapeHtml(displayName)}" loading="lazy" /></button>` : ""}
@@ -1838,8 +2114,8 @@
                     ${ex.unilateral ? '<span class="badge badge-esq">ESQ primeiro</span>' : ''}
                     ${isNewPR ? `<span class="badge badge-pr">🏆 Novo PR ${maxDone}kg</span>` : ''}
                   </h3>
-                  <div class="ex-meta">Alvo: ${escapeHtml(ex.sets)} × ${escapeHtml(ex.reps)}${ex.type === 'time' ? 's' : ex.type === 'cardio' ? ' min' : ''} • Descanso: ${ex.rest}s${metaExtra}</div>
-                  ${techNote ? `<div class="ex-tech-note">${escapeHtml(techNote)}</div>` : ""}
+                  <div class="ex-meta">Alvo: ${logs.length} × ${escapeHtml(ex.reps)}${ex.type === 'time' ? 's' : ex.type === 'cardio' ? ' min' : ''} • Descanso: ${ex.rest}s${metaExtra}</div>
+                  ${techNote && !isCollapsed ? `<div class="ex-tech-note">${escapeHtml(techNote)}</div>` : ""}
                 </div>
               </div>
               <div class="card-actions">
@@ -1848,27 +2124,77 @@
                   <div class="ex-dropdown" id="menu-${ex.id}">
                     <button onclick="openExerciseGuide('${ex.id}'); closeAllDropdowns();">🎬 Como fazer / Vídeo</button>
                     <button onclick="swapExercise('${ex.id}')">🔄 Trocar (${escapeHtml(altName)})</button>
+                    <button onclick="toggleNoteEditor('${variantKey}'); closeAllDropdowns();">📝 ${noteText ? 'Editar nota' : 'Adicionar nota'}</button>
                     <a href="${ex.video}" target="_blank" rel="noopener" onclick="closeAllDropdowns()">▶️ Abrir YouTube direto</a>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="set-grid set-head">
-              <div>Série</div><div>Anterior</div><div>${cols.col1}</div><div>${cols.col2}</div><div>OK</div>
-            </div>
-            ${logs.map((s, i) => {
-              const pText = formatPreviousText(ex, prev[i]);
-              return `
-                <div class="set-grid set-row ${s.done ? 'done' : ''}">
-                  <div class="set-num tabular">${i + 1}</div>
-                  <div class="set-prev tabular">${escapeHtml(pText)}</div>
-                  <input class="set-input tabular" type="number" step="${cols.step1}" inputmode="decimal" placeholder="${cols.ph1}" value="${escapeHtml(s.kg)}" oninput="updateSetField('${variantKey}', ${i}, 'kg', this.value)" />
-                  <input class="set-input tabular" type="number" inputmode="numeric" placeholder="${escapeHtml(cols.ph2)}" value="${escapeHtml(s.reps)}" oninput="updateSetField('${variantKey}', ${i}, 'reps', this.value)" />
-                  <button class="check-btn" aria-label="Concluir série ${i + 1}" onclick="toggleSetDone('${variantKey}', ${i}, ${ex.rest})">✓</button>
+            ${isCollapsed ? `
+              <div class="done-summary-bar">
+                <span>✅ ${logs.length}/${logs.length} concluídas (${escapeHtml(doneSummaryTxt)})</span>
+                <button class="btn-sm" onclick="toggleDoneCardExpand('${variantKey}')">Editar ▾</button>
+              </div>
+            ` : `
+              ${allDone ? `
+                <div class="done-summary-bar" style="margin-bottom:8px;">
+                  <span>✅ Todas as séries concluídas</span>
+                  <button class="btn-sm" onclick="toggleDoneCardExpand('${variantKey}')">Recolher ▴</button>
                 </div>
-              `;
-            }).join("")}
+              ` : ""}
+
+              ${ex.unilateral && nextPendingIdx !== -1 ? `
+                <div class="unilateral-bar ${logs[nextPendingIdx].leftDone ? 'left-done' : ''}">
+                  <span>
+                    ${logs[nextPendingIdx].leftDone
+                      ? `<strong>Série ${nextPendingIdx + 1}:</strong> ESQ concluído → faça o <strong>DIR</strong>`
+                      : `<strong>Série ${nextPendingIdx + 1}:</strong> Comece pelo lado <strong>ESQUERDO</strong>`}
+                  </span>
+                  <button class="uni-btn ${logs[nextPendingIdx].leftDone ? 'active' : ''}" onclick="toggleLeftDone('${variantKey}', ${nextPendingIdx})">
+                    ${logs[nextPendingIdx].leftDone ? '◀️ Esq ✓' : '◀️ Marcar Esq'}
+                  </button>
+                </div>
+              ` : ""}
+
+              <div class="set-grid set-head">
+                <div>Série</div><div>Anterior</div><div>${cols.col1}</div><div>${cols.col2}</div><div>OK</div>
+              </div>
+              ${logs.map((s, i) => {
+                const pText = formatPreviousText(ex, prev[i]);
+                return `
+                  <div class="set-grid set-row ${s.done ? 'done' : ''}">
+                    <div class="set-num tabular">${i + 1}</div>
+                    <div class="set-prev tabular">${escapeHtml(pText)}</div>
+                    <input class="set-input tabular" type="number" step="${cols.step1}" inputmode="decimal" placeholder="${cols.ph1}" value="${escapeHtml(s.kg)}" oninput="updateSetField('${variantKey}', ${i}, 'kg', this.value)" />
+                    <input class="set-input tabular" type="number" inputmode="numeric" placeholder="${escapeHtml(cols.ph2)}" value="${escapeHtml(s.reps)}" oninput="updateSetField('${variantKey}', ${i}, 'reps', this.value)" />
+                    <button class="check-btn" aria-label="Concluir série ${i + 1}" onclick="toggleSetDone('${variantKey}', ${i}, ${ex.rest})">✓</button>
+                  </div>
+                `;
+              }).join("")}
+
+              ${isEditingNote ? `
+                <div class="ex-note-wrap">
+                  <input class="ex-note-input" type="text" placeholder="Ex: Banco furo 4 • pegada média..." value="${escapeHtml(noteText)}" oninput="updateExerciseNote('${variantKey}', this.value)" onblur="toggleNoteEditor('${variantKey}')" />
+                </div>
+              ` : noteText ? `
+                <div class="ex-note-pill" onclick="toggleNoteEditor('${variantKey}')" title="Toque para editar nota">
+                  <span>📝 ${escapeHtml(noteText)}</span>
+                  <span style="color:var(--muted); font-size:0.7rem;">Editar</span>
+                </div>
+              ` : ""}
+
+              <div class="ex-footer-actions">
+                <div class="ex-footer-group">
+                  <button class="chip-btn" onclick="addSet('${variantKey}')">+ Série</button>
+                  ${logs.length > 1 ? `<button class="chip-btn" onclick="removeSet('${variantKey}')">− Série</button>` : ""}
+                </div>
+                <div class="ex-footer-group">
+                  ${hasPrevData ? `<button class="chip-btn accent" onclick="copyPreviousSets('${variantKey}')">📋 Copiar anterior</button>` : ""}
+                  ${!noteText && !isEditingNote ? `<button class="chip-btn" onclick="toggleNoteEditor('${variantKey}')">📝 Nota</button>` : ""}
+                </div>
+              </div>
+            `}
           </div>
         `;
       });
@@ -1885,7 +2211,10 @@
       w.exercises.forEach(ex => {
         const logs = getExLogs(ex);
         const hasDone = logs.some(s => s.done);
-        if (!hasDone) return;
+        if (!hasDone) {
+          logs.forEach(s => { s.leftDone = false; });
+          return;
+        }
 
         const variantKey = getVariantKey(ex);
         const prevArr = Array.isArray(state.previous[variantKey]) ? state.previous[variantKey] : [];
@@ -1895,15 +2224,17 @@
 
         let exMaxKg = 0;
         logs.forEach(s => {
-          if (!s.done) return;
-          doneSets++;
-          if (ex.type === "strength") {
-            const kg = parseFloat(s.kg) || 0;
-            const reps = parseFloat(s.reps) || 0;
-            vol += kg * reps;
-            if (kg > exMaxKg) exMaxKg = kg;
+          if (s.done) {
+            doneSets++;
+            if (ex.type === "strength") {
+              const kg = parseFloat(s.kg) || 0;
+              const reps = parseFloat(s.reps) || 0;
+              vol += kg * reps;
+              if (kg > exMaxKg) exMaxKg = kg;
+            }
           }
           s.done = false;
+          s.leftDone = false;
         });
 
         if (ex.type === "strength" && exMaxKg > (parseFloat(state.prs[variantKey]) || 0)) {
@@ -1917,12 +2248,19 @@
         return;
       }
 
+      const durationMin = state.sessionStartedAt
+        ? Math.max(1, Math.round((Date.now() - state.sessionStartedAt) / 60000))
+        : null;
+
       stopRestTimer(false);
+      stopSessionTimer();
+      expandedDoneCards.clear();
       state.history.unshift({
         date: getLocalDateKey(),
         workout: w.name,
         sets: doneSets,
-        volume: Math.round(vol)
+        volume: Math.round(vol),
+        durationMin
       });
 
       saveState();
@@ -1930,7 +2268,8 @@
       renderHistory();
       renderHeatmap();
       const prTxt = newPRs > 0 ? ` • ${newPRs} novo(s) PR!` : "";
-      showToast(`Treino salvo! ${doneSets} séries • ${Math.round(vol)} kg${prTxt}`, "success");
+      const durTxt = durationMin ? ` • ${durationMin} min` : "";
+      showToast(`Treino salvo! ${doneSets} séries • ${Math.round(vol)} kg${durTxt}${prTxt}`, "success");
     };
 
     // Avaliações, KPIs, Metas e Assimetria
@@ -2642,7 +2981,7 @@
         <div class="hist-item">
           <div>
             <strong>${escapeHtml(h.workout)}</strong>
-            <div class="ex-meta">${escapeHtml(formatDateBR(h.date))} • ${Number(h.sets) || 0} séries</div>
+            <div class="ex-meta">${escapeHtml(formatDateBR(h.date))} • ${Number(h.sets) || 0} séries${h.durationMin ? ` • ${Number(h.durationMin)} min` : ""}</div>
           </div>
           <div class="tabular" style="font-weight:800; color:var(--accent);">${Number(h.volume) || 0} kg</div>
         </div>
@@ -2712,6 +3051,7 @@
     document.addEventListener("visibilitychange", async () => {
       if (document.visibilityState === "visible") {
         if (restInterval) tickRest();
+        if (state.sessionStartedAt) updateSessionTimerDisplay();
         if (wakeLockDesired && !wakeLock) await requestWakeLock();
       }
     });
@@ -2802,14 +3142,20 @@
       if (!confirm("Desmarcar todas as séries do treino atual?")) return;
       WORKOUTS[state.activeWorkout].exercises.forEach(ex => {
         const key = getVariantKey(ex);
-        if (state.logs[key]) state.logs[key].forEach(s => s.done = false);
+        if (state.logs[key]) {
+          state.logs[key].forEach(s => { s.done = false; s.leftDone = false; });
+        }
       });
+      expandedDoneCards.clear();
+      stopSessionTimer();
       saveState();
       renderWorkout();
       showToast("Séries do treino atual desmarcadas.");
     };
 
     // Inicialização
+    if (state.sessionStartedAt) ensureSessionTimerRunning();
+    else updateSessionTimerDisplay();
     renderPills();
     renderWorkout();
     renderEvolution();
